@@ -1,0 +1,126 @@
+version: '3'
+
+vars:
+  APP_NAME: "margaret-desktop"
+  BIN_DIR: "bin"
+  PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
+  VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
+  DB_PATH: '{{.DB_PATH | default "data/margaret.db"}}'
+  MIGRATIONS_DIR: "internal/database/migrations"
+  # Target OS for build/package/run. Defaults to the host OS, and is overridden
+  # by `wails3 build GOOS=...` (or the GOOS env var) for cross-compilation. The
+  # tasks below dispatch to the matching platform Taskfile via this variable.
+  GOOS: '{{.GOOS | default OS}}'
+  # Linux defaults to GTK4 + WebKitGTK 6.0. Fall back to the legacy GTK3 +
+  # WebKit2GTK 4.1 stack when the GTK4 development package is not installed.
+  EXTRA_TAGS:
+    sh: 'if [ "{{OS}}" = "linux" ] && ! pkg-config --exists webkitgtk-6.0 2>/dev/null; then echo gtk3; fi'
+
+includes:
+  common: ./build/Taskfile.yml
+  windows: ./build/windows/Taskfile.yml
+  darwin: ./build/darwin/Taskfile.yml
+  linux: ./build/linux/Taskfile.yml
+
+tasks:
+  generate:
+    summary: Generates sqlc database code
+    sources:
+      - internal/database/migrations/*.sql
+      - internal/database/queries/*.sql
+      - sqlc.yaml
+    generates:
+      - internal/db/*.go
+    cmds:
+      - go tool sqlc generate
+
+  build:
+    summary: Builds the application
+    deps:
+      - generate
+    cmds:
+      - task: "{{.GOOS}}:build"
+        vars:
+          EXTRA_TAGS: '{{.EXTRA_TAGS}}'
+
+  package:
+    summary: Packages a production build of the application
+    deps:
+      - generate
+    cmds:
+      - task: "{{.GOOS}}:package"
+        vars:
+          EXTRA_TAGS: '{{.EXTRA_TAGS}}'
+
+  run:
+    summary: Runs the application
+    cmds:
+      - task: "{{.GOOS}}:run"
+
+  dev:
+    summary: Runs the application in development mode
+    deps:
+      - generate
+    cmds:
+      - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
+
+  test:
+    summary: Runs the Go tests
+    deps:
+      - generate
+      - task: common:build:frontend
+    cmds:
+      - go test ./...
+
+  vet:
+    summary: Runs go vet
+    deps:
+      - generate
+      - task: common:build:frontend
+    cmds:
+      - go vet ./...
+
+  tidy:
+    summary: Runs go mod tidy
+    cmds:
+      - go mod tidy
+
+  clean:
+    summary: Removes build artifacts (keeps the database)
+    cmds:
+      - rm -rf {{.BIN_DIR}} frontend/dist .task
+
+  migrate:up:
+    summary: Applies pending goose migrations
+    cmds:
+      - mkdir -p "$(dirname '{{.DB_PATH}}')"
+      - go tool goose -dir {{.MIGRATIONS_DIR}} sqlite3 {{.DB_PATH}} up
+
+  migrate:down:
+    summary: Rolls back the latest goose migration
+    cmds:
+      - go tool goose -dir {{.MIGRATIONS_DIR}} sqlite3 {{.DB_PATH}} down
+
+  migrate:status:
+    summary: Shows applied and pending goose migrations
+    cmds:
+      - go tool goose -dir {{.MIGRATIONS_DIR}} sqlite3 {{.DB_PATH}} status
+
+  migrate:create:
+    summary: "Creates a new goose SQL migration (usage: wails3 task migrate:create name=add_books)"
+    requires:
+      vars:
+        - name
+    cmds:
+      - go tool goose -dir {{.MIGRATIONS_DIR}} create {{.name}} sql
+
+  db:reset:
+    summary: Deletes the SQLite database and re-applies all migrations
+    cmds:
+      - rm -f {{.DB_PATH}} {{.DB_PATH}}-wal {{.DB_PATH}}-shm
+      - task: migrate:up
+
+  install:msix:tools:
+    summary: Installs tools required for Windows MSIX packaging
+    cmds:
+      - task: windows:install:msix:tools

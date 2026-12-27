@@ -1,0 +1,15 @@
+{
+	"fixed": {
+		"file_version": "0.1.0"
+	},
+	"info": {
+		"0409": {
+			"ProductVersion": "0.1.0",
+			"CompanyName": "f0d0r",
+			"FileDescription": "Margaret ebook library desktop application",
+			"LegalCopyright": "(c) 2026, f0d0r",
+			"ProductName": "Margaret",
+			"Comments": "Margaret desktop application"
+		}
+	}
+}

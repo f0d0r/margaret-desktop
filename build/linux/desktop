@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Margaret
+Comment=Margaret ebook library desktop application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/margaret-desktop %u
+Terminal=false
+Type=Application
+Icon=margaret-desktop
+Categories=Utility;
+StartupWMClass=margaret-desktop
+
+ 
