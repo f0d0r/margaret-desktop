@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { StatusService, type Status } from "../bindings/github.com/f0d0r/margaret-desktop";
 import Panel from "./components/panel";
 import { TitleBar } from "./components/title-bar";
+import { WindowResizeHandles } from "./components/window-resize-handles";
 import styles from "./App.module.css";
 
 type State =
@@ -40,6 +41,7 @@ function App() {
 
   return (
     <div className={styles.app}>
+      <WindowResizeHandles />
       <TitleBar query={query} onQueryChange={setQuery} />
 
       <main className={styles.content}>
