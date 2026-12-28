@@ -5,8 +5,6 @@ package main
 import (
 	"embed"
 	"log"
-	"os"
-	"runtime"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -16,16 +14,6 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
-
-func init() {
-	// WebKitGTK can render a blank window with the DMA-BUF renderer on some
-	// Intel/Mesa setups; disable it on Linux unless the user chose otherwise.
-	if runtime.GOOS == "linux" {
-		if _, ok := os.LookupEnv("WEBKIT_DISABLE_DMABUF_RENDERER"); !ok {
-			_ = os.Setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
-		}
-	}
-}
 
 func main() {
 	dbPath := database.Path()
