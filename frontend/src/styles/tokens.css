@@ -1,5 +1,24 @@
 /* Design tokens ported from draft/css/tokens.css. Keep global; components consume them via CSS custom properties. */
 :root {
+  --accent-hue: 263;
+  --accent-sat: 82%;
+  --accent-light: 66%;
+  --accent-2-hue: 248;
+
+  --accent: hsl(var(--accent-hue) var(--accent-sat) var(--accent-light));
+  --accent-strong: hsl(var(--accent-hue) calc(var(--accent-sat) + 4%) calc(var(--accent-light) + 8%));
+  --accent-deep: hsl(var(--accent-2-hue) 70% 52%);
+  --accent-soft: hsla(var(--accent-hue), 85%, 72%, 0.18);
+
+  --glow-strength: 0.52;
+  --accent-glow-soft: hsla(var(--accent-hue), 92%, 66%, calc(var(--glow-strength) * 0.42));
+
+  --text-primary: #f6f4ff;
+  --text-secondary: #b9b2d3;
+  --text-muted: #8a82a6;
+
+  --text-sm: 0.8125rem;
+
   --glass-opacity: 0.50;
   --glass-blur: 24px;
   --glass-sat: 145%;
@@ -9,4 +28,8 @@
   --glass-border: rgba(255, 255, 255, var(--border-alpha));
   --glass-inner-highlight: rgba(255, 255, 255, 0.08);
   --panel-radius: 16px;
+  --pill-radius: 999px;
+
+  --motion-duration: 210ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
