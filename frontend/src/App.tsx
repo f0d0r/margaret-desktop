@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { StatusService, type Status } from "../bindings/github.com/f0d0r/margaret-desktop";
+import Panel from "./components/panel";
 
 type State =
   | { kind: "loading" }
@@ -36,7 +37,7 @@ function App() {
 
   return (
     <main className="shell">
-      <section className="card">
+      <Panel as="section" className="card">
         <p className="eyebrow">Desktop starter</p>
         <h1>Margaret</h1>
         <p className="lead">Wails, React and SQLite are wired up.</p>
@@ -79,7 +80,7 @@ function App() {
             </div>
           </dl>
         )}
-      </section>
+      </Panel>
     </main>
   );
 }
