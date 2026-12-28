@@ -6,7 +6,6 @@ import { listIcon } from "./List";
 import { panelRightIcon } from "./PanelRight";
 import { windowMinimizeIcon } from "./WindowMinimize";
 import { windowMaximizeIcon } from "./WindowMaximize";
-import { windowRestoreIcon } from "./WindowRestore";
 import { windowCloseIcon } from "./WindowClose";
 import { bookOpenIcon } from "./BookOpen";
 import { inboxIcon } from "./Inbox";
@@ -39,7 +38,6 @@ const icons = {
   PanelRight: panelRightIcon,
   WindowMinimize: windowMinimizeIcon,
   WindowMaximize: windowMaximizeIcon,
-  WindowRestore: windowRestoreIcon,
   WindowClose: windowCloseIcon,
   BookOpen: bookOpenIcon,
   Inbox: inboxIcon,
