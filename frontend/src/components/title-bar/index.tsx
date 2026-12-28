@@ -15,21 +15,6 @@ export interface TitleBarProps {
 
 type ViewMode = "grid" | "list";
 
-function BrandMark() {
-  const angles = [0, 45, 90, 135, 180, 225, 270, 315];
-
-  return (
-    <svg className={styles.brandMark} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <g transform="translate(16 16)">
-        {angles.map((angle) => (
-          <ellipse key={angle} rx="3" ry="8" cy="-6" fill="#fff" transform={`rotate(${angle})`} />
-        ))}
-        <circle r="5.2" fill="#f5b324" />
-      </g>
-    </svg>
-  );
-}
-
 export function TitleBar({ query, onQueryChange }: TitleBarProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [detailsOpen, setDetailsOpen] = useState(true);
@@ -84,13 +69,7 @@ export function TitleBar({ query, onQueryChange }: TitleBarProps) {
       onDoubleClick={handleDoubleClick}
       data-maximised={maximised ? "true" : "false"}
     >
-      <div className={styles.brand}>
-        <BrandMark />
-        <div className={styles.brandText}>
-          <span className={styles.brandName}>Margaret</span>
-          <span className={styles.brandSubtitle}>Your ebook library</span>
-        </div>
-      </div>
+      <div className={styles.left} aria-hidden="true" />
 
       <div className={styles.center}>
         <SearchField value={query} onChange={onQueryChange} />

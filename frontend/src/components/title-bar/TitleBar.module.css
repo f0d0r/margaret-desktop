@@ -12,40 +12,8 @@
   user-select: none;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.left {
   min-width: 0;
-  padding-inline-start: 6px;
-}
-
-.brandMark {
-  flex: none;
-  width: 34px;
-  height: 34px;
-}
-
-.brandText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.brandName {
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.brandSubtitle {
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: 0.68rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0.8;
 }
 
 .center {
@@ -67,10 +35,10 @@
 
 @media (max-width: 1120px) {
   .titleBar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .brandText {
+  .left {
     display: none;
   }
 }
