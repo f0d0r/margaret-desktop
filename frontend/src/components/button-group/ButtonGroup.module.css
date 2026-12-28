@@ -6,8 +6,8 @@
 }
 
 .segmented {
-  padding: 3px;
+  padding: 2px;
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.055);
 }

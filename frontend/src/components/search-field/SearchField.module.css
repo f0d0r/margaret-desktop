@@ -2,10 +2,10 @@
   --wails-draggable: no-drag;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   width: min(560px, 100%);
-  height: 38px;
-  padding-inline: 14px 10px;
+  height: 28px;
+  padding-inline: 10px 6px;
   border: 1px solid var(--glass-border);
   border-radius: var(--pill-radius);
   background: rgba(255, 255, 255, 0.055);
@@ -58,13 +58,13 @@
 
 .kbdChip {
   flex: none;
-  padding: 3px 7px;
+  padding: 2px 5px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 7px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.07);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.68rem;
+  font-size: 0.6rem;
   font-weight: 500;
   white-space: nowrap;
   user-select: none;
@@ -75,8 +75,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border: 0;
   border-radius: var(--pill-radius);

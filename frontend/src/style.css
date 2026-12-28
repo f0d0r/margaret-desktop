@@ -23,13 +23,6 @@ body {
     #121118;
 }
 
-.shell {
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 32px;
-}
-
 .card {
   width: min(620px, 100%);
   padding: 36px;
@@ -56,12 +49,8 @@ h1 {
 }
 
 .lead {
-  margin: 10px 0 22px;
+  margin: 10px 0 28px;
   color: #aaa4bd;
-}
-
-.starter-search {
-  margin-bottom: 24px;
 }
 
 .state {

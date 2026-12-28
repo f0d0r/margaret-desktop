@@ -31,6 +31,11 @@
   --panel-radius: 16px;
   --pill-radius: 999px;
 
+  --topbar-height: 35px;
+  --sidebar-width: 244px;
+  --panel-gap: 14px;
+  --shell-padding: 12px;
+
   --motion-duration: 210ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
