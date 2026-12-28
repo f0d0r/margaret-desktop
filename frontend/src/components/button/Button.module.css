@@ -1,5 +1,4 @@
 .button {
-  --wails-draggable: no-drag;
   display: inline-flex;
   flex: none;
   align-items: center;

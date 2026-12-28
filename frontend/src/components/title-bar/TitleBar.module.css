@@ -1,5 +1,4 @@
 .titleBar {
-  --wails-draggable: drag;
   --titlebar-actions-space: 200px;
   position: relative;
   z-index: 10;
@@ -29,9 +28,5 @@
   align-items: center;
   justify-content: flex-end;
   justify-self: end;
-  gap: 40px;
-}
-
-.windowGroup {
-  margin-inline-start: 2px;
+  gap: 8px;
 }

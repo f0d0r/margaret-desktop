@@ -1,5 +1,4 @@
 .searchField {
-  --wails-draggable: no-drag;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -32,7 +31,6 @@
 }
 
 .searchInput {
-  --wails-draggable: no-drag;
   flex: 1;
   min-width: 0;
   border: 0;
@@ -71,7 +69,6 @@
 }
 
 .clearButton {
-  --wails-draggable: no-drag;
   display: grid;
   flex: none;
   place-items: center;

@@ -1,5 +1,4 @@
 .group {
-  --wails-draggable: no-drag;
   display: inline-flex;
   align-items: center;
   gap: 2px;
