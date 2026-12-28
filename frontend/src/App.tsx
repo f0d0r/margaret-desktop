@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { StatusService, type Status } from "../bindings/github.com/f0d0r/margaret-desktop";
 import Panel from "./components/panel";
-import { SearchField } from "./components/search-field";
+import { TitleBar } from "./components/title-bar";
+import styles from "./App.module.css";
 
 type State =
   | { kind: "loading" }
@@ -38,56 +39,56 @@ function App() {
   }, []);
 
   return (
-    <main className="shell">
-      <Panel as="section" className="card">
-        <p className="eyebrow">Desktop starter</p>
-        <h1>Margaret</h1>
-        <p className="lead">Wails, React and SQLite are wired up.</p>
+    <div className={styles.app}>
+      <TitleBar query={query} onQueryChange={setQuery} />
 
-        <div className="starter-search">
-          <SearchField value={query} onChange={setQuery} />
-        </div>
+      <main className={styles.content}>
+        <Panel as="section" className="card">
+          <p className="eyebrow">Desktop starter</p>
+          <h1>Margaret</h1>
+          <p className="lead">Wails, React and SQLite are wired up.</p>
 
-        {state.kind === "loading" && <p className="state">Checking services…</p>}
+          {state.kind === "loading" && <p className="state">Checking services…</p>}
 
-        {state.kind === "error" && (
-          <p className="state state-error" role="alert">
-            {state.message}
-          </p>
-        )}
+          {state.kind === "error" && (
+            <p className="state state-error" role="alert">
+              {state.message}
+            </p>
+          )}
 
-        {state.kind === "ready" && (
-          <dl className="status">
-            <div className="row">
-              <dt>Wails + React</dt>
-              <dd>
-                <span className="ok">OK</span>
-              </dd>
-            </div>
-            <div className="row">
-              <dt>SQLite database</dt>
-              <dd>
-                <code>{state.status.dbPath}</code>
-                <span className="ok">OK</span>
-              </dd>
-            </div>
-            <div className="row">
-              <dt>Schema migrations</dt>
-              <dd>
-                <span>version {state.status.schemaVersion}</span>
-                <span className="ok">OK</span>
-              </dd>
-            </div>
-            <div className="row">
-              <dt>Database initialized</dt>
-              <dd>
-                <code>{state.status.initializedAt}</code>
-              </dd>
-            </div>
-          </dl>
-        )}
-      </Panel>
-    </main>
+          {state.kind === "ready" && (
+            <dl className="status">
+              <div className="row">
+                <dt>Wails + React</dt>
+                <dd>
+                  <span className="ok">OK</span>
+                </dd>
+              </div>
+              <div className="row">
+                <dt>SQLite database</dt>
+                <dd>
+                  <code>{state.status.dbPath}</code>
+                  <span className="ok">OK</span>
+                </dd>
+              </div>
+              <div className="row">
+                <dt>Schema migrations</dt>
+                <dd>
+                  <span>version {state.status.schemaVersion}</span>
+                  <span className="ok">OK</span>
+                </dd>
+              </div>
+              <div className="row">
+                <dt>Database initialized</dt>
+                <dd>
+                  <code>{state.status.initializedAt}</code>
+                </dd>
+              </div>
+            </dl>
+          )}
+        </Panel>
+      </main>
+    </div>
   );
 }
 

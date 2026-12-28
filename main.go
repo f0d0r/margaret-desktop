@@ -53,9 +53,12 @@ func main() {
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            "Margaret",
-		Width:            1000,
-		Height:           700,
-		BackgroundColour: application.NewRGB(18, 17, 24),
+		Width:            1280,
+		Height:           800,
+		MinWidth:         960,
+		MinHeight:        640,
+		Frameless:        true,
+		BackgroundColour: application.NewRGB(18, 16, 26),
 		URL:              "/",
 	})
 
