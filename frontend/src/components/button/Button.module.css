@@ -1,0 +1,158 @@
+.button {
+  --wails-draggable: no-drag;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    opacity var(--motion-duration) var(--motion-ease);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.icon {
+  flex: none;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  padding-inline: 7px;
+  border-radius: var(--pill-radius);
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--text-primary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Default variant: compact inline button for header/toolbar use. */
+
+.default {
+  border-radius: var(--pill-radius);
+}
+
+.default:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-primary);
+}
+
+.default.pressed {
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: #fff;
+  box-shadow: 0 2px 12px var(--accent-glow-soft);
+}
+
+.default.pressed:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: #fff;
+}
+
+.default.danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+  color: #fff;
+  box-shadow: none;
+}
+
+.iconOnly {
+  padding: 0;
+  border-radius: 9px;
+}
+
+/* Sizes */
+
+.sm {
+  height: 28px;
+  gap: 5px;
+  padding-inline: 8px;
+  font-size: 0.78rem;
+}
+
+.sm.iconOnly {
+  width: 28px;
+}
+
+.md {
+  height: 32px;
+  padding-inline: 10px;
+}
+
+.md.iconOnly {
+  width: 32px;
+}
+
+/* Nav variant: full-width sidebar menu item. */
+
+.nav {
+  width: 100%;
+  height: 38px;
+  justify-content: flex-start;
+  gap: 11px;
+  padding-inline: 12px 10px;
+  border-radius: var(--pill-radius);
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
+.nav .icon {
+  opacity: 0.92;
+}
+
+.nav .label {
+  flex: 1;
+  text-align: start;
+}
+
+.nav:hover:not(:disabled):not(.pressed) {
+  background: rgba(255, 255, 255, 0.075);
+  color: var(--text-primary);
+}
+
+.nav.pressed {
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-deep) 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow:
+    0 6px 22px var(--accent-glow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.nav.pressed .badge,
+.default.pressed .badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
