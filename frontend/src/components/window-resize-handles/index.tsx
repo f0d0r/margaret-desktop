@@ -17,7 +17,9 @@ interface WailsRuntime {
 }
 
 export function WindowResizeHandles() {
-  const isLinux = System.IsLinux();
+  // Wails v3.2 exposes window._wails.environment asynchronously, so
+  // System.IsLinux() can still be false on the first render.
+  const isLinux = System.IsLinux() || /Linux/.test(navigator.userAgent);
 
   useEffect(() => {
     if (!isLinux) {
