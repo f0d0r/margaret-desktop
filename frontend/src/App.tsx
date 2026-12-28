@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { StatusService, type Status } from "../bindings/github.com/f0d0r/margaret-desktop";
 import Panel from "./components/panel";
+import { SearchField } from "./components/search-field";
 
 type State =
   | { kind: "loading" }
@@ -11,6 +12,7 @@ type State =
 
 function App() {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +43,10 @@ function App() {
         <p className="eyebrow">Desktop starter</p>
         <h1>Margaret</h1>
         <p className="lead">Wails, React and SQLite are wired up.</p>
+
+        <div className="starter-search">
+          <SearchField value={query} onChange={setQuery} />
+        </div>
 
         {state.kind === "loading" && <p className="state">Checking services…</p>}
 

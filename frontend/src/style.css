@@ -56,8 +56,12 @@ h1 {
 }
 
 .lead {
-  margin: 10px 0 28px;
+  margin: 10px 0 22px;
   color: #aaa4bd;
+}
+
+.starter-search {
+  margin-bottom: 24px;
 }
 
 .state {
