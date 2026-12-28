@@ -108,12 +108,14 @@ export function TitleBar({ query, onQueryChange }: TitleBarProps) {
             icon="WindowMinimize"
             aria-label="Minimize"
             title="Minimize"
+            size="sm"
             onClick={() => void Window.Minimise().catch(console.error)}
           />
           <Button
             icon={maximised ? "WindowRestore" : "WindowMaximize"}
             aria-label={maximised ? "Restore" : "Maximize"}
             title={maximised ? "Restore" : "Maximize"}
+            size="sm"
             onClick={() => void toggleMaximise()}
           />
           <Button
@@ -121,6 +123,7 @@ export function TitleBar({ query, onQueryChange }: TitleBarProps) {
             aria-label="Close"
             title="Close"
             tone="danger"
+            size="sm"
             onClick={() => void Window.Close().catch(console.error)}
           />
         </ButtonGroup>
