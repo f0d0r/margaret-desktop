@@ -12,3 +12,4 @@ frontend/bindings
 build/linux/*.desktop
 # SQLite runtime data
 data/*.db*
+draft/
