@@ -10,6 +10,7 @@ import (
 
 	"github.com/f0d0r/margaret-desktop/internal/database"
 	"github.com/f0d0r/margaret-desktop/internal/db"
+	"github.com/f0d0r/margaret-desktop/services"
 )
 
 //go:embed all:frontend/dist
@@ -23,13 +24,14 @@ func main() {
 	}
 	defer conn.Close()
 
-	statusService := NewStatusService(conn, db.New(conn), dbPath)
+	statusService := services.NewStatusService(conn, db.New(conn), dbPath)
 
 	app := application.New(application.Options{
 		Name:        "Margaret",
 		Description: "Margaret desktop application",
 		Services: []application.Service{
 			application.NewService(statusService),
+			application.NewService(services.NewConfigService()),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

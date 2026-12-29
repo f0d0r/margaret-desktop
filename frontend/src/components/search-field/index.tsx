@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
+import { m } from "../../paraglide/messages";
+import { useLanguage } from "../../i18n/useLanguage";
 import { Icon } from "../icon";
 import type { IconName } from "../icon";
 import styles from "./SearchField.module.css";
@@ -19,12 +21,15 @@ export interface SearchFieldProps {
 export function SearchField({
   value,
   onChange,
-  placeholder = "Search your library...",
+  placeholder,
   shortcutLabel = "Ctrl + K",
-  ariaLabel = "Search your library",
+  ariaLabel,
   icon = "Search",
   className,
 }: SearchFieldProps) {
+  useLanguage();
+  const resolvedPlaceholder = placeholder ?? m.searchPlaceholder();
+  const resolvedAriaLabel = ariaLabel ?? m.searchAriaLabel();
   const inputRef = useRef<HTMLInputElement>(null);
   const classes = [styles.searchField, className].filter(Boolean).join(" ");
 
@@ -78,8 +83,8 @@ export function SearchField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
+        placeholder={resolvedPlaceholder}
+        aria-label={resolvedAriaLabel}
         autoComplete="off"
         spellCheck={false}
       />
@@ -88,8 +93,8 @@ export function SearchField({
           type="button"
           className={styles.clearButton}
           onClick={handleClear}
-          aria-label="Clear search"
-          title="Clear search"
+          aria-label={m.searchClear()}
+          title={m.searchClear()}
         >
           <Icon name="Close" size={12} />
         </button>

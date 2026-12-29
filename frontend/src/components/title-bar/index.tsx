@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useState } from "react";
+import { m } from "../../paraglide/messages";
+import { useLanguage } from "../../i18n/useLanguage";
 import { Button } from "../button";
 import { ButtonGroup } from "../button-group";
+import { LanguageSwitcher } from "../language-switcher";
 import { SearchField } from "../search-field";
 import styles from "./TitleBar.module.css";
 
@@ -14,6 +17,7 @@ export interface TitleBarProps {
 type ViewMode = "grid" | "list";
 
 export function TitleBar({ query, onQueryChange }: TitleBarProps) {
+  useLanguage();
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [detailsOpen, setDetailsOpen] = useState(true);
 
@@ -26,27 +30,28 @@ export function TitleBar({ query, onQueryChange }: TitleBarProps) {
       </div>
 
       <div className={styles.actions}>
-        <ButtonGroup label="View mode" variant="segmented">
+        <LanguageSwitcher />
+        <ButtonGroup label={m.viewModeLabel()} variant="segmented">
           <Button
             icon="Grid"
-            aria-label="Grid view"
-            title="Grid view"
+            aria-label={m.gridView()}
+            title={m.gridView()}
             size="sm"
             pressed={viewMode === "grid"}
             onClick={() => setViewMode("grid")}
           />
           <Button
             icon="List"
-            aria-label="List view"
-            title="List view"
+            aria-label={m.listView()}
+            title={m.listView()}
             size="sm"
             pressed={viewMode === "list"}
             onClick={() => setViewMode("list")}
           />
           <Button
             icon="PanelRight"
-            aria-label="Toggle details panel"
-            title="Toggle details panel"
+            aria-label={m.toggleDetailsPanel()}
+            title={m.toggleDetailsPanel()}
             size="sm"
             pressed={detailsOpen}
             onClick={() => setDetailsOpen((open) => !open)}
