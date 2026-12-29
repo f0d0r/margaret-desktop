@@ -70,7 +70,7 @@ export function SearchField({
 
   return (
     <div className={classes}>
-      <Icon name={icon} size={14} className={styles.searchIcon} />
+      <Icon name={icon} size={16} className={styles.searchIcon} />
       <input
         ref={inputRef}
         type="search"
@@ -91,7 +91,7 @@ export function SearchField({
           aria-label="Clear search"
           title="Clear search"
         >
-          <Icon name="Close" size={12} />
+          <Icon name="Close" size={14} />
         </button>
       ) : (
         <kbd className={styles.kbdChip} aria-hidden="true">

@@ -44,7 +44,7 @@ export function Button({
     console.warn("Button: icon-only buttons require an aria-label.");
   }
 
-  const iconSize = variant === "nav" ? 18 : size === "sm" ? 13 : 16;
+  const iconSize = variant === "nav" ? 18 : 16;
   const classes = [
     styles.button,
     styles[variant],
