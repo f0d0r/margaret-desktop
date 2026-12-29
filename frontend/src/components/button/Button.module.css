@@ -95,15 +95,14 @@
 /* Sizes */
 
 .sm {
-  height: 20px;
+  height: 24px;
   gap: 3px;
-  padding-inline: 5px;
+  padding-inline: 6px;
   font-size: 12px;
 }
 
 .sm.iconOnly {
-  width: 20px;
-  border-radius: 6px;
+  width: 26px;
 }
 
 .md {
