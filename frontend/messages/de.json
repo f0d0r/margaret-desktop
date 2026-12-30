@@ -26,5 +26,12 @@
   "browse": "Durchsuchen...",
   "toastSelectedFolder": "Ordner ausgewählt: {name}",
   "toastChooseFolder": "Bitte wähle zuerst einen Bibliotheksordner aus.",
-  "continueAction": "Weiter"
+  "continueAction": "Weiter",
+  "startupErrorTitle": "Die Bibliothek konnte nicht geöffnet werden.",
+  "startupErrorConfig": "Die Konfigurationsdatei ist nicht lesbar oder ungültig.",
+  "startupErrorDatabaseMissing": "Die Bibliotheksdatenbank wurde am gespeicherten Ort nicht gefunden.",
+  "startupErrorCorruptDatabase": "Die Bibliotheksdatenbank ist beschädigt oder keine gültige Datenbankdatei.",
+  "startupErrorNewerSchema": "Diese Bibliothek wurde mit einer neueren Version von Margaret erstellt. Bitte aktualisiere die App.",
+  "startupErrorOpenFailed": "Die Bibliotheksdatenbank konnte nicht geöffnet werden.",
+  "startupErrorUnknown": "Beim Öffnen der Bibliothek ist ein unerwarteter Fehler aufgetreten."
 }
