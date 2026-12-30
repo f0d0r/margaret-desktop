@@ -17,7 +17,7 @@ func TestOpenAppliesMigrationsAndQueriesWork(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	version, err := Version(conn)
 	if err != nil {
@@ -51,7 +51,7 @@ func TestOpenIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("second open: %v", err)
 	}
-	defer second.Close()
+	defer func() { _ = second.Close() }()
 
 	version, err := Version(second)
 	if err != nil {
