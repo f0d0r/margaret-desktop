@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package config stores app-level settings in the OS user config directory.
+// Package config stores app-level settings. Production builds keep them in
+// the OS user config directory; dev builds keep them under the project's data/.
 package config
 
 import (
@@ -16,6 +17,9 @@ const CurrentVersion = 1
 
 // DirEnv overrides the default config directory (useful for tests and dev).
 const DirEnv = "MARGARET_CONFIG_DIR"
+
+// LibraryDirEnv overrides the dev/default library directory.
+const LibraryDirEnv = "MARGARET_LIBRARY_DIR"
 
 // Config is the app-level configuration stored outside any library folder.
 // Locale is empty until the user explicitly picks a language; the frontend
@@ -42,16 +46,24 @@ func Default() Config {
 	return Config{Version: CurrentVersion}
 }
 
-// Dir returns the app config directory, preferring MARGARET_CONFIG_DIR.
+// Dir returns the app config directory. MARGARET_CONFIG_DIR always wins;
+// otherwise production builds use the OS user config dir and dev builds use
+// <project>/data/config.
 func Dir() (string, error) {
 	if override := os.Getenv(DirEnv); override != "" {
-		return override, nil
+		return filepath.Abs(override)
 	}
-	base, err := os.UserConfigDir()
-	if err != nil {
-		return "", fmt.Errorf("resolve user config dir: %w", err)
+	return defaultConfigDir()
+}
+
+// LibraryDir returns the library directory override. MARGARET_LIBRARY_DIR
+// always wins; dev builds default to <project>/data/library. Production builds
+// without an override return an empty string (the library comes from config).
+func LibraryDir() (string, error) {
+	if override := os.Getenv(LibraryDirEnv); override != "" {
+		return filepath.Abs(override)
 	}
-	return filepath.Join(base, "margaret"), nil
+	return defaultLibraryDir()
 }
 
 // Path returns the full path of config.json.
