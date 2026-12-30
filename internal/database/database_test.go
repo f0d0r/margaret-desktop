@@ -4,6 +4,8 @@ package database
 
 import (
 	"context"
+	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -25,6 +27,14 @@ func TestOpenAppliesMigrationsAndQueriesWork(t *testing.T) {
 	}
 	if version != 1 {
 		t.Fatalf("version = %d, want 1", version)
+	}
+
+	latest, err := LatestVersion()
+	if err != nil {
+		t.Fatalf("latest version: %v", err)
+	}
+	if latest != version {
+		t.Fatalf("LatestVersion() = %d, applied version = %d", latest, version)
 	}
 
 	initializedAt, err := db.New(conn).GetMeta(context.Background(), "initialized_at")
@@ -62,9 +72,40 @@ func TestOpenIsIdempotent(t *testing.T) {
 	}
 }
 
-func TestPathEnvOverride(t *testing.T) {
-	t.Setenv("MARGARET_DB_PATH", "/tmp/custom.db")
-	if got := Path(); got != "/tmp/custom.db" {
-		t.Fatalf("Path() = %q, want /tmp/custom.db", got)
+func TestOpenCorruptDatabase(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "margaret.db")
+	if err := os.WriteFile(path, []byte("this is not a sqlite database"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	conn, err := Open(path)
+	if conn != nil {
+		_ = conn.Close()
+	}
+	if !errors.Is(err, ErrCorruptDatabase) {
+		t.Fatalf("Open() error = %v, want ErrCorruptDatabase", err)
+	}
+}
+
+func TestOpenRejectsNewerSchema(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "margaret.db")
+
+	conn, err := Open(path)
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	if _, err := conn.Exec(`UPDATE goose_db_version SET version_id = 999`); err != nil {
+		t.Fatalf("bump version: %v", err)
+	}
+	if err := conn.Close(); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+
+	reopened, err := Open(path)
+	if reopened != nil {
+		_ = reopened.Close()
+	}
+	if !errors.Is(err, ErrNewerSchema) {
+		t.Fatalf("Open() error = %v, want ErrNewerSchema", err)
 	}
 }

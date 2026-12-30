@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 package main
 
 import (
@@ -8,8 +6,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"github.com/f0d0r/margaret-desktop/internal/database"
-	"github.com/f0d0r/margaret-desktop/internal/db"
+	"github.com/f0d0r/margaret-desktop/internal/library"
 	"github.com/f0d0r/margaret-desktop/services"
 )
 
@@ -17,21 +14,26 @@ import (
 var assets embed.FS
 
 func main() {
-	dbPath := database.Path()
-	conn, err := database.Open(dbPath)
-	if err != nil {
-		log.Fatalf("open database: %v", err)
-	}
-	defer func() { _ = conn.Close() }()
+	manager := library.NewManager()
+	defer func() { _ = manager.Disconnect() }()
 
-	statusService := services.NewStatusService(conn, db.New(conn), dbPath)
+	open, bootstrapCode := manager.Bootstrap()
+	startURL := "/?state=welcome"
+	switch {
+	case open:
+		startURL = "/?state=ready"
+	case bootstrapCode != "":
+		log.Printf("library bootstrap failed: %s", bootstrapCode)
+		startURL = "/?state=error&code=" + bootstrapCode
+	}
 
 	app := application.New(application.Options{
 		Name:        "Margaret",
 		Description: "Margaret desktop application",
 		Services: []application.Service{
-			application.NewService(statusService),
 			application.NewService(services.NewConfigService()),
+			application.NewService(services.NewLibraryService(manager)),
+			application.NewService(services.NewStatusService(manager)),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -48,7 +50,7 @@ func main() {
 		MinWidth:         960,
 		MinHeight:        640,
 		BackgroundColour: application.NewRGB(18, 16, 26),
-		URL:              "/",
+		URL:              startURL,
 	})
 
 	if err := app.Run(); err != nil {

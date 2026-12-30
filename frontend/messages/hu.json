@@ -26,5 +26,12 @@
   "browse": "Tallózás...",
   "toastSelectedFolder": "Kiválasztott mappa: {name}",
   "toastChooseFolder": "Először válassz ki egy könyvtár mappát.",
-  "continueAction": "Tovább"
+  "continueAction": "Tovább",
+  "startupErrorTitle": "A könyvtárat nem sikerült megnyitni.",
+  "startupErrorConfig": "A konfigurációs fájl nem olvasható vagy sérült.",
+  "startupErrorDatabaseMissing": "A mentett helyen nem található a könyvtár adatbázisa.",
+  "startupErrorCorruptDatabase": "A könyvtár adatbázisa sérült vagy nem érvényes adatbázisfájl.",
+  "startupErrorNewerSchema": "Ezt a könyvtárat a Margaret újabb verziója készítette. Frissítsd az alkalmazást.",
+  "startupErrorOpenFailed": "A könyvtár adatbázisát nem sikerült megnyitni.",
+  "startupErrorUnknown": "Váratlan hiba történt a könyvtár megnyitása közben."
 }

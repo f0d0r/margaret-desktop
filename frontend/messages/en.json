@@ -26,5 +26,12 @@
   "browse": "Browse...",
   "toastSelectedFolder": "Selected folder: {name}",
   "toastChooseFolder": "Please choose a library folder first.",
-  "continueAction": "Continue"
+  "continueAction": "Continue",
+  "startupErrorTitle": "The library could not be opened.",
+  "startupErrorConfig": "The configuration file is unreadable or invalid.",
+  "startupErrorDatabaseMissing": "The library database was not found at the saved location.",
+  "startupErrorCorruptDatabase": "The library database is damaged or not a valid database file.",
+  "startupErrorNewerSchema": "This library was created by a newer version of Margaret. Please update the app.",
+  "startupErrorOpenFailed": "The library database could not be opened.",
+  "startupErrorUnknown": "An unexpected error occurred while opening the library."
 }

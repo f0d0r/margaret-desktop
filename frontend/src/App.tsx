@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 import { useEffect, useState } from "react";
 import { StatusService, type Status } from "../bindings/github.com/f0d0r/margaret-desktop/services";
 import { m } from "./paraglide/messages";
@@ -8,14 +6,66 @@ import Panel from "./components/panel";
 import { TitleBar } from "./components/title-bar";
 import styles from "./App.module.css";
 
-type State =
+type StatusState =
   | { kind: "loading" }
   | { kind: "ready"; status: Status }
   | { kind: "error"; message: string };
 
-function App() {
+type StartupState = { kind: "ready" } | { kind: "welcome"; errorCode?: string };
+
+function parseStartupState(): StartupState {
+  const params = new URLSearchParams(window.location.search);
+  const state = params.get("state");
+  if (state === "ready") {
+    return { kind: "ready" };
+  }
+  if (state === "error") {
+    return { kind: "welcome", errorCode: params.get("code") ?? "unknown" };
+  }
+  return { kind: "welcome" };
+}
+
+function startupErrorMessage(code: string): string {
+  switch (code) {
+    case "config_error":
+      return m.startupErrorConfig();
+    case "database_missing":
+      return m.startupErrorDatabaseMissing();
+    case "corrupt_database":
+      return m.startupErrorCorruptDatabase();
+    case "newer_schema":
+      return m.startupErrorNewerSchema();
+    case "open_failed":
+      return m.startupErrorOpenFailed();
+    default:
+      return m.startupErrorUnknown();
+  }
+}
+
+function WelcomePlaceholder({ errorCode }: { errorCode?: string }) {
   useLanguage();
-  const [state, setState] = useState<State>({ kind: "loading" });
+  return (
+    <div className={styles.app}>
+      <TitleBar query="" onQueryChange={() => undefined} />
+      <main className={styles.content}>
+        <Panel as="section" className="card">
+          <p className="eyebrow">Margaret</p>
+          <h1>{m.welcomeTitle()}</h1>
+          <p className="lead">{m.welcomeSubtitle()}</p>
+          {errorCode && (
+            <p className="state state-error" role="alert">
+              {m.startupErrorTitle()} {startupErrorMessage(errorCode)}
+            </p>
+          )}
+        </Panel>
+      </main>
+    </div>
+  );
+}
+
+function MainView() {
+  useLanguage();
+  const [state, setState] = useState<StatusState>({ kind: "loading" });
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -70,7 +120,6 @@ function App() {
               <div className="row">
                 <dt>{m.statusSqliteDatabase()}</dt>
                 <dd>
-                  <code>{state.status.dbPath}</code>
                   <span className="ok">{m.statusOk()}</span>
                 </dd>
               </div>
@@ -93,6 +142,15 @@ function App() {
       </main>
     </div>
   );
+}
+
+function App() {
+  const [startup] = useState<StartupState>(parseStartupState);
+
+  if (startup.kind === "welcome") {
+    return <WelcomePlaceholder errorCode={startup.errorCode} />;
+  }
+  return <MainView />;
 }
 
 export default App;

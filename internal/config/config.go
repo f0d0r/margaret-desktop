@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 // Package config stores app-level settings. Production builds keep them in
 // the OS user config directory; dev builds keep them under the project's data/.
 package config
@@ -25,8 +23,9 @@ const LibraryDirEnv = "MARGARET_LIBRARY_DIR"
 // Locale is empty until the user explicitly picks a language; the frontend
 // then falls back to the browser language and finally English.
 type Config struct {
-	Version int    `json:"version"`
-	Locale  string `json:"locale,omitempty"`
+	Version     int    `json:"version"`
+	Locale      string `json:"locale,omitempty"`
+	LibraryPath string `json:"libraryPath,omitempty"`
 }
 
 var supportedLocales = map[string]struct{}{
@@ -93,7 +92,7 @@ func Load() (Config, error) {
 
 	var cfg Config
 	if err := json.Unmarshal(data, &cfg); err != nil {
-		return Default(), nil
+		return Config{}, fmt.Errorf("parse config: %w", err)
 	}
 	if cfg.Version == 0 {
 		cfg.Version = CurrentVersion

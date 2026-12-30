@@ -37,19 +37,15 @@ func TestLoadMissingReturnsDefault(t *testing.T) {
 	}
 }
 
-func TestLoadCorruptReturnsDefault(t *testing.T) {
+func TestLoadCorruptReturnsError(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv(DirEnv, dir)
 	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte("{not json"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
-	cfg, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
-	if cfg != Default() {
-		t.Fatalf("Load() = %+v, want %+v", cfg, Default())
+	if _, err := Load(); err == nil {
+		t.Fatal("Load accepted corrupt config")
 	}
 }
 
