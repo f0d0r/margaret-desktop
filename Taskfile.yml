@@ -34,6 +34,62 @@ tasks:
     cmds:
       - go tool sqlc generate
 
+  generate:check:
+    summary: Verifies generated sqlc code is up to date
+    cmds:
+      - task: generate
+      - git diff --exit-code -- internal/db
+
+  tidy:check:
+    summary: Verifies go.mod and go.sum are tidy
+    cmds:
+      - go mod tidy
+      - git diff --exit-code -- go.mod go.sum
+
+  mod:verify:
+    summary: Verifies downloaded Go modules
+    cmds:
+      - go mod verify
+
+  lint:
+    summary: Runs golangci-lint
+    deps:
+      - generate
+      - task: common:build:frontend
+    cmds:
+      - go tool golangci-lint run ./...
+
+  vuln:
+    summary: Runs govulncheck
+    deps:
+      - generate
+      - task: common:build:frontend
+    cmds:
+      - go tool govulncheck -test ./...
+
+  check:
+    summary: Runs lint, vulnerability scan and tests
+    cmds:
+      - task: lint
+      - task: vuln
+      - task: test
+
+  verify:
+    summary: Runs all CI checks
+    cmds:
+      - task: generate:check
+      - task: tidy:check
+      - task: mod:verify
+      - task: lint
+      - task: vuln
+      - task: test
+
+  ci:
+    summary: Runs verification then a production build
+    cmds:
+      - task: verify
+      - task: build
+
   build:
     summary: Builds the application
     deps:

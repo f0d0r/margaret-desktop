@@ -1,0 +1,20 @@
+# golangci-lint configuration (v2 format).
+# The exact linter version is pinned in go.mod (tool directive) and used by CI.
+version: "2"
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

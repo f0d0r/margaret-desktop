@@ -22,7 +22,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("open database: %v", err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	statusService := services.NewStatusService(conn, db.New(conn), dbPath)
 
