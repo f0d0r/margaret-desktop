@@ -2,6 +2,7 @@
 bin
 frontend/dist
 frontend/node_modules
+frontend/src/paraglide
 build/linux/appimage/build
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 # sqlc generated code
@@ -10,6 +11,8 @@ internal/db/*.go
 frontend/bindings
 # Generated desktop entry
 build/linux/*.desktop
-# SQLite runtime data
-data/*.db*
+# Local development state (config, library files, SQLite databases)
+data/
+.env.dev
+.env.dev.local
 draft/
