@@ -1,3 +1,75 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { useEffect, useRef } from "react";
+import { m } from "../../paraglide/messages";
+import { useLanguage } from "../../i18n/useLanguage";
+import { BookCard } from "../../components/BookCard";
+import { Button } from "../../components/Button";
+import { LibraryToolbar } from "../../components/LibraryToolbar";
+import { useBooks } from "./useBooks";
+import styles from "./LibraryScreen.module.css";
+
 export default function LibraryScreen() {
-  return <h1>Books</h1>;
+  useLanguage();
+  const { books, hasMore, isLoading, isLoadingMore, error, loadMore, reload } = useBooks();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    const root = scrollRef.current;
+    if (!sentinel || !root) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) loadMore();
+      },
+      { root, rootMargin: "600px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loadMore]);
+
+  return (
+    <div className={styles.layout}>
+      <LibraryToolbar />
+
+      {isLoading && books.length === 0 ? (
+        <p className={styles.status} role="status">
+          {m.booksLoading()}
+        </p>
+      ) : error && books.length === 0 ? (
+        <div className={styles.state} role="alert">
+          <p className={styles.stateText}>{m.booksLoadError()}</p>
+          <Button onClick={reload}>{m.booksRetry()}</Button>
+        </div>
+      ) : books.length === 0 ? (
+        <div className={styles.state}>
+          <h2 className={styles.stateTitle}>{m.booksEmptyTitle()}</h2>
+          <p className={styles.stateText}>{m.booksEmptyHint()}</p>
+        </div>
+      ) : (
+        <div ref={scrollRef} className={styles.scroll} aria-busy={isLoadingMore || undefined}>
+          <div className={styles.grid}>
+            {books.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+          {hasMore && <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />}
+          {isLoadingMore && (
+            <p className={styles.status} role="status">
+              {m.booksLoading()}
+            </p>
+          )}
+          {error && (
+            <div className={styles.errorStrip}>
+              <span role="alert">{m.booksLoadError()}</span>
+              <Button size="sm" onClick={loadMore}>
+                {m.booksRetry()}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }

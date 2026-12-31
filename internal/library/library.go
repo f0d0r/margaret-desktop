@@ -32,6 +32,7 @@ var ErrNoLibrary = errors.New("no library is open")
 type session struct {
 	db      *sql.DB
 	queries *db.Queries
+	root    string
 }
 
 // Manager owns the current library database connection and resolves library
@@ -67,7 +68,14 @@ func (m *Manager) Bootstrap() (bool, string) {
 		return false, ""
 	}
 
-	dbPath := filepath.Join(cfg.LibraryPath, databaseFilename)
+	root, err := filepath.Abs(cfg.LibraryPath)
+	if err != nil {
+		log.Printf("library bootstrap: resolve library path: %s", err)
+		return false, CodeOpenFailed
+	}
+	root = filepath.Clean(root)
+
+	dbPath := filepath.Join(root, databaseFilename)
 	if _, err := os.Stat(dbPath); err != nil {
 		log.Printf("library bootstrap: open library database %s: %v", dbPath, err)
 		if errors.Is(err, os.ErrNotExist) {
@@ -89,7 +97,7 @@ func (m *Manager) Bootstrap() (bool, string) {
 		}
 	}
 
-	m.session = &session{db: conn, queries: db.New(conn)}
+	m.session = &session{db: conn, queries: db.New(conn), root: root}
 	return true, ""
 }
 
@@ -147,7 +155,7 @@ func (m *Manager) OpenLibrary(rawPath string) error {
 		return fmt.Errorf("save config: %w", err)
 	}
 
-	m.session = &session{db: conn, queries: db.New(conn)}
+	m.session = &session{db: conn, queries: db.New(conn), root: abs}
 	return nil
 }
 
@@ -160,6 +168,17 @@ func (m *Manager) Session() (*sql.DB, *db.Queries, error) {
 		return nil, nil, ErrNoLibrary
 	}
 	return m.session.db, m.session.queries, nil
+}
+
+// currentSession snapshots the active session for internal callers that also
+// need fields beyond the DB handle (e.g. the library root path).
+func (m *Manager) currentSession() (*session, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.session == nil {
+		return nil, ErrNoLibrary
+	}
+	return m.session, nil
 }
 
 // Disconnect closes the active database connection and clears the session.

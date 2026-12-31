@@ -5,6 +5,7 @@ import { gridIcon } from "./Grid";
 import { listIcon } from "./List";
 import { panelRightIcon } from "./PanelRight";
 import { panelLeftIcon } from "./PanelLeft";
+import { plusIcon } from "./Plus";
 import { windowMinimizeIcon } from "./WindowMinimize";
 import { windowMaximizeIcon } from "./WindowMaximize";
 import { windowCloseIcon } from "./WindowClose";
@@ -41,6 +42,7 @@ const icons = {
   List: listIcon,
   PanelRight: panelRightIcon,
   PanelLeft: panelLeftIcon,
+  Plus: plusIcon,
   WindowMinimize: windowMinimizeIcon,
   WindowMaximize: windowMaximizeIcon,
   WindowClose: windowCloseIcon,
