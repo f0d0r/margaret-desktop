@@ -20,6 +20,7 @@ export function BookCover({ coverUrl, className }: BookCoverProps) {
 
   return (
     <div className={classes}>
+      <img className={styles.bg} src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <img
         className={styles.img}
         src={src}
