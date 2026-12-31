@@ -1,16 +1,13 @@
 package database
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/f0d0r/margaret-desktop/internal/db"
 )
 
-func TestOpenAppliesMigrationsAndQueriesWork(t *testing.T) {
+func TestOpenAppliesMigrations(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "nested", "margaret.db")
 
 	conn, err := Open(path)
@@ -35,12 +32,18 @@ func TestOpenAppliesMigrationsAndQueriesWork(t *testing.T) {
 		t.Fatalf("LatestVersion() = %d, applied version = %d", latest, version)
 	}
 
-	initializedAt, err := db.New(conn).GetMeta(context.Background(), "initialized_at")
-	if err != nil {
-		t.Fatalf("get meta: %v", err)
+	var tableCount int
+	if err := conn.QueryRow(`
+		SELECT COUNT(*) FROM sqlite_master
+		WHERE type = 'table' AND name IN (
+			'authors', 'publishers', 'series', 'books', 'book_authors',
+			'book_files', 'shelves', 'shelf_rules', 'shelf_books',
+			'tags', 'book_tags', 'book_languages'
+		)`).Scan(&tableCount); err != nil {
+		t.Fatalf("count tables: %v", err)
 	}
-	if initializedAt == "" {
-		t.Fatal("initialized_at is empty")
+	if tableCount != 12 {
+		t.Fatalf("library tables = %d, want 12", tableCount)
 	}
 }
 

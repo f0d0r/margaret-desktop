@@ -34,7 +34,6 @@ func main() {
 			application.NewService(services.NewConfigService()),
 			application.NewService(services.NewDialogService()),
 			application.NewService(services.NewLibraryService(manager)),
-			application.NewService(services.NewStatusService(manager)),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
