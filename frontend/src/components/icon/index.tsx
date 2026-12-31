@@ -13,6 +13,8 @@ import { readingIcon } from "./Reading";
 import { seriesIcon } from "./Series";
 import { userIcon } from "./User";
 import { folderIcon } from "./Folder";
+import { folderSolidIcon } from "./FolderSolid";
+import { arrowRightIcon } from "./ArrowRight";
 import { statsIcon } from "./Stats";
 import { settingsIcon } from "./Settings";
 import { chevronDownIcon } from "./ChevronDown";
@@ -30,6 +32,7 @@ import { paletteIcon } from "./Palette";
 import { copyIcon } from "./Copy";
 import { resetIcon } from "./Reset";
 import { closeIcon } from "./Close";
+import { warningIcon } from "./Warning";
 
 const icons = {
   Search: searchIcon,
@@ -45,6 +48,8 @@ const icons = {
   Series: seriesIcon,
   User: userIcon,
   Folder: folderIcon,
+  FolderSolid: folderSolidIcon,
+  ArrowRight: arrowRightIcon,
   Stats: statsIcon,
   Settings: settingsIcon,
   ChevronDown: chevronDownIcon,
@@ -62,6 +67,7 @@ const icons = {
   Copy: copyIcon,
   Reset: resetIcon,
   Close: closeIcon,
+  Warning: warningIcon,
 } as const satisfies Record<string, IconDefinition>;
 
 export type IconName = keyof typeof icons;

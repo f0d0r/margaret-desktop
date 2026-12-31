@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import styles from "./Panel.module.css";
 
 export type PanelProps = {
-  as?: "div" | "section" | "article" | "aside";
+  as?: "div" | "section" | "article" | "aside" | "main";
   className?: string;
   children?: ReactNode;
 } & HTMLAttributes<HTMLElement>;

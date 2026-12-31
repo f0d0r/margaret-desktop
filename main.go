@@ -32,6 +32,7 @@ func main() {
 		Description: "Margaret desktop application",
 		Services: []application.Service{
 			application.NewService(services.NewConfigService()),
+			application.NewService(services.NewDialogService()),
 			application.NewService(services.NewLibraryService(manager)),
 			application.NewService(services.NewStatusService(manager)),
 		},
@@ -47,8 +48,8 @@ func main() {
 		Title:            "Margaret",
 		Width:            1280,
 		Height:           800,
-		MinWidth:         960,
-		MinHeight:        640,
+		MinWidth:         800,
+		MinHeight:        600,
 		BackgroundColour: application.NewRGB(18, 16, 26),
 		URL:              startURL,
 	})
