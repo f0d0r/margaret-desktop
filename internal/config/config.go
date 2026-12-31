@@ -55,9 +55,9 @@ func Dir() (string, error) {
 	return defaultConfigDir()
 }
 
-// LibraryDir returns the library directory override. MARGARET_LIBRARY_DIR
-// always wins; dev builds default to <project>/data/library. Production builds
-// without an override return an empty string (the library comes from config).
+// LibraryDir returns the suggested library directory. MARGARET_LIBRARY_DIR
+// always wins; dev builds default to <project>/data/library and production
+// builds default to <user home>/Margaret Library.
 func LibraryDir() (string, error) {
 	if override := os.Getenv(LibraryDirEnv); override != "" {
 		return filepath.Abs(override)

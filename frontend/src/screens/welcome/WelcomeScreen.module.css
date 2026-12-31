@@ -1,0 +1,655 @@
+.stage {
+  --welcome-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --welcome-font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --welcome-border: rgba(235, 224, 255, 0.42);
+  --welcome-border-soft: rgba(226, 214, 255, 0.24);
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #140f22;
+  color: var(--text-primary);
+  font-family: var(--welcome-font-sans);
+  user-select: none;
+}
+
+/* Aspect-locked 16:9 scene frame keeps bg, card, and skirt locked pixel-for-pixel */
+.sceneFrame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100dvh * (16 / 9)));
+  height: max(100dvh, calc(100vw * (9 / 16)));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.bg {
+  z-index: 1;
+}
+
+/* Subtle vignette keeps top-left brand & glass card crisp over bright window shafts */
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 24% at 10% 8%, rgba(16, 10, 30, 0.36), transparent 72%),
+    radial-gradient(ellipse 90% 85% at 52% 48%, transparent 56%, rgba(12, 8, 22, 0.28) 100%);
+}
+
+/* Card slot anchored so the girl's sweeping skirt overlaps the bottom-left corner */
+.cardSlot {
+  position: absolute;
+  left: 29.8%;
+  top: 21.6%;
+  width: 53%;
+  height: auto;
+  min-height: 62.6%;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  pointer-events: auto;
+  container-type: inline-size;
+  animation: cardIn 520ms var(--motion-ease) both;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Frosted glass card — notched top border created via split pseudo-border + crest */
+.card {
+  --panel-background: linear-gradient(
+    142deg,
+    rgba(104, 80, 148, 0.34) 0%,
+    rgba(48, 36, 76, 0.48) 46%,
+    rgba(28, 20, 48, 0.62) 100%
+  );
+  --panel-border: 0;
+  --panel-radius: clamp(16px, 2.6cqw, 28px);
+  --panel-backdrop-filter: blur(26px) saturate(142%);
+  --panel-overflow: visible;
+  --panel-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(255, 255, 255, 0.11),
+    0 26px 68px rgba(10, 5, 24, 0.5),
+    0 0 46px rgba(140, 102, 240, 0.16);
+
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: clamp(28px, 5.4cqw, 62px) clamp(24px, 5.1cqw, 58px) clamp(22px, 4.1cqw, 46px);
+}
+
+/* Soft inner highlight band along the upper glass surface */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 44% at 18% 0%, rgba(255, 244, 255, 0.15), transparent 68%),
+    radial-gradient(ellipse 46% 36% at 50% 0%, rgba(220, 198, 255, 0.12), transparent 65%);
+}
+
+/* Side & bottom borders continuous; top border rendered cleanly with a gap by .cardCrest */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-inline: 1.3px solid var(--welcome-border);
+  border-block-end: 1.3px solid rgba(226, 214, 255, 0.38);
+  pointer-events: none;
+}
+
+.form {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(16px, 2.9cqw, 34px);
+}
+
+/* Rounded top corners + notched horizontal rule crest with centered daisy */
+.cardCrest {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: clamp(16px, 2.55cqw, 24px);
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.crestLine {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  border-block-start: 1.25px solid var(--welcome-border);
+}
+
+.crestLineLeft {
+  border-start-start-radius: clamp(16px, 2.55cqw, 24px);
+}
+
+.crestLineRight {
+  border-start-end-radius: clamp(16px, 2.55cqw, 24px);
+}
+
+/* Delicate bright horizontal flourish flanking the daisy */
+.crestLine::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  width: clamp(46px, 11.5cqw, 108px);
+  height: 1.5px;
+}
+
+.crestLineLeft::after {
+  right: clamp(4px, 0.9cqw, 10px);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.92));
+}
+
+.crestLineRight::after {
+  left: clamp(4px, 0.9cqw, 10px);
+  background: linear-gradient(270deg, transparent, rgba(255, 255, 255, 0.92));
+}
+
+.crestFlowerWrap {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 9.4cqw, 108px);
+  margin-top: clamp(-38px, -3.7cqw, -24px);
+  position: relative;
+}
+
+.crestFlower {
+  display: block;
+  width: clamp(52px, 8.2cqw, 92px);
+  height: auto;
+  filter:
+    drop-shadow(0 4px 12px rgba(14, 6, 30, 0.55))
+    drop-shadow(0 0 12px rgba(255, 232, 165, 0.25));
+}
+
+/* Card heading */
+.header {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.05cqw, 14px);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--welcome-font-serif);
+  font-size: clamp(1.6rem, 4.2cqw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(18, 9, 38, 0.48);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: clamp(0.84rem, 2.3cqw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: #dccdff;
+  text-shadow: 0 1px 10px rgba(14, 7, 28, 0.45);
+}
+
+/* Error state warning box */
+.warning {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(10px, 1.8cqw, 18px);
+  padding: clamp(11px, 1.9cqw, 19px) clamp(13px, 2.2cqw, 22px);
+  border-radius: clamp(10px, 1.6cqw, 18px);
+  background: linear-gradient(135deg, rgba(245, 179, 36, 0.13) 0%, rgba(120, 72, 18, 0.16) 100%);
+  border: 1px solid rgba(245, 179, 36, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 180, 0.12),
+    0 10px 24px rgba(10, 4, 24, 0.22);
+}
+
+.warningIcon {
+  flex: none;
+  width: clamp(24px, 3.5cqw, 38px);
+  height: clamp(24px, 3.5cqw, 38px);
+  margin-top: 1px;
+  color: #f5b324;
+  filter: drop-shadow(0 4px 10px rgba(245, 179, 36, 0.3));
+}
+
+.warningText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.warningTitle {
+  margin: 0;
+  font-size: clamp(0.78rem, 1.75cqw, 1.14rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff7e8;
+}
+
+.warningHint {
+  margin: 0;
+  font-size: clamp(0.7rem, 1.5cqw, 0.98rem);
+  line-height: 1.45;
+  color: #d8c9e8;
+}
+
+/* Inner Library Folder Glass Sub-card */
+.folderCard {
+  --panel-background: linear-gradient(
+    150deg,
+    rgba(56, 40, 92, 0.36) 0%,
+    rgba(30, 21, 52, 0.52) 100%
+  );
+  --panel-border: 1px solid var(--welcome-border-soft);
+  --panel-radius: clamp(12px, 1.95cqw, 22px);
+  --panel-backdrop-filter: none;
+  --panel-overflow: hidden;
+  --panel-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 28px rgba(10, 4, 24, 0.24);
+
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: clamp(92px, 22cqw, 236px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 3.2cqw, 36px);
+  padding: clamp(16px, 3.3cqw, 38px) clamp(16px, 3.6cqw, 40px);
+}
+
+.folderArt {
+  display: grid;
+  place-items: center;
+}
+
+.folderSvg {
+  width: 100%;
+  max-width: 236px;
+  height: auto;
+  overflow: visible;
+}
+
+.folderContent {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4cqw, 16px);
+  min-width: 0;
+}
+
+.folderTitle {
+  margin: 0;
+  font-family: var(--welcome-font-serif);
+  font-size: clamp(1.1rem, 3cqw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(14, 7, 28, 0.38);
+}
+
+.folderDesc {
+  margin: 0;
+  font-size: clamp(0.75rem, 1.72cqw, 1.12rem);
+  line-height: 1.48;
+  color: #ebe4fb;
+}
+
+.pathField {
+  min-width: 0;
+  margin-top: clamp(2px, 0.55cqw, 8px);
+  --tf-height: clamp(36px, 5.2cqw, 54px);
+  --tf-radius: clamp(8px, 1.25cqw, 14px);
+  --tf-padding-inline: clamp(10px, 1.65cqw, 18px);
+  --tf-gap: clamp(8px, 1.25cqw, 13px);
+  --tf-font-size: clamp(0.76rem, 1.75cqw, 1.14rem);
+  --tf-icon-size: clamp(15px, 2.25cqw, 24px);
+  --tf-error-size: clamp(0.7rem, 1.45cqw, 0.95rem);
+  --tf-action-gap: clamp(6px, 0.95cqw, 11px);
+  --tf-action-padding-inline: clamp(14px, 2.3cqw, 24px);
+  --tf-action-font-size: clamp(0.76rem, 1.7cqw, 1.12rem);
+  --tf-action-icon-size: clamp(14px, 2.05cqw, 22px);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.95cqw, 11px);
+  white-space: nowrap;
+  font-family: var(--welcome-font-sans);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--motion-ease),
+    filter 160ms var(--motion-ease),
+    background 160ms var(--motion-ease),
+    border-color 160ms var(--motion-ease),
+    box-shadow 160ms var(--motion-ease);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn:focus-visible {
+  outline: 2px solid #e4d8ff;
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  opacity: 0.62;
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+
+.btnIcon {
+  flex: none;
+  width: clamp(14px, 2.05cqw, 22px);
+  height: clamp(14px, 2.05cqw, 22px);
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(10px, 1.95cqw, 22px);
+}
+
+.btnPrimary {
+  height: clamp(40px, 5.8cqw, 62px);
+  padding-inline: clamp(22px, 4cqw, 44px);
+  border-radius: var(--pill-radius);
+  font-size: clamp(0.8rem, 1.9cqw, 1.22rem);
+  color: #ffffff;
+  background: linear-gradient(135deg, #9874ff 0%, #7d58f5 52%, #6845e5 100%);
+  border: 1.2px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 28px rgba(126, 86, 255, 0.52),
+    0 0 22px rgba(154, 114, 255, 0.32);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  filter: brightness(1.09);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 10px 34px rgba(138, 96, 255, 0.68),
+    0 0 28px rgba(164, 126, 255, 0.46);
+}
+
+/* Foreground skirt cutout — sits physically in front of the card corner */
+.skirtFg {
+  z-index: 20;
+  pointer-events: none;
+  filter: drop-shadow(8px -4px 16px rgba(14, 6, 30, 0.42));
+}
+
+.brand {
+  position: fixed;
+  top: clamp(16px, 2.8vh, 28px);
+  left: clamp(18px, 2.1vw, 34px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.logo {
+  display: block;
+  width: clamp(160px, 13.5vw, 210px);
+  height: auto;
+  filter: drop-shadow(0 4px 14px rgba(10, 4, 24, 0.55));
+}
+
+/* Top-right language selector — styled to match the welcome scene */
+.languageSlot {
+  position: fixed;
+  top: clamp(16px, 2.8vh, 28px);
+  right: clamp(18px, 2.1vw, 34px);
+  z-index: 40;
+}
+
+.languageSlot button[aria-haspopup="menu"] {
+  gap: 8px;
+  height: clamp(34px, 2.7vw, 40px);
+  padding-inline: clamp(12px, 1.2vw, 16px) clamp(10px, 1vw, 14px);
+  border-radius: var(--pill-radius);
+  background: rgba(24, 17, 44, 0.52);
+  border: 1px solid rgba(226, 214, 255, 0.3);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  color: #f3eeff;
+  font-family: var(--welcome-font-sans);
+  font-size: clamp(0.76rem, 1vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 24px rgba(10, 5, 24, 0.35);
+}
+
+.languageSlot button[aria-haspopup="menu"]:hover {
+  background: rgba(48, 34, 82, 0.62);
+  border-color: rgba(235, 224, 255, 0.5);
+  color: #f3eeff;
+}
+
+.languageSlot button[aria-haspopup="menu"]:focus-visible {
+  outline: 2px solid #e4d8ff;
+  outline-offset: 3px;
+}
+
+.languageSlot [role="menu"] {
+  top: calc(100% + 8px);
+  min-width: 158px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(22, 16, 38, 0.92);
+  border-color: rgba(226, 214, 255, 0.32);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 18px 44px rgba(8, 4, 20, 0.55);
+}
+
+.languageSlot [role="menuitemradio"] {
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: #e6def8;
+  font-family: var(--welcome-font-sans);
+  font-size: 0.86rem;
+}
+
+.languageSlot [role="menuitemradio"]:focus-visible {
+  outline: 2px solid #e4d8ff;
+  outline-offset: 1px;
+}
+
+/* Narrow / portrait / ultra-wide fallback: keep card centered & fully interactive without skirt occlusion */
+@media (max-width: 799px), (max-aspect-ratio: 7/6), (min-aspect-ratio: 9/4) {
+  .sceneFrame {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+
+  .vignette {
+    background:
+      radial-gradient(ellipse 52% 24% at 14% 6%, rgba(16, 10, 30, 0.58), transparent 76%),
+      radial-gradient(ellipse 90% 85% at 52% 48%, transparent 52%, rgba(12, 8, 22, 0.36) 100%);
+  }
+
+  .skirtFg {
+    display: none;
+  }
+
+  .cardSlot {
+    position: fixed;
+    inset: 0;
+    left: 0;
+    top: 0;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 88px 18px 12px;
+    overflow-y: auto;
+  }
+
+  .card {
+    flex: none;
+    width: min(620px, 100%);
+    margin-block: auto;
+    padding: 20px 22px 14px;
+  }
+
+  .form {
+    gap: 12px;
+  }
+
+  .header {
+    gap: 6px;
+  }
+
+  .title {
+    font-size: clamp(1.5rem, 4.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: clamp(0.86rem, 2.4vw, 1.05rem);
+  }
+
+  .warning {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .warningIcon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .warningTitle {
+    font-size: 0.95rem;
+  }
+
+  .warningHint {
+    font-size: 0.82rem;
+  }
+
+  .folderCard {
+    flex: none;
+    grid-template-columns: clamp(72px, 14vw, 96px) minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+
+  .folderSvg {
+    max-width: 96px;
+  }
+
+  .folderContent {
+    gap: 8px;
+  }
+
+  .folderTitle {
+    font-size: clamp(1.25rem, 2.8vw, 1.6rem);
+  }
+
+  .folderDesc {
+    font-size: clamp(0.78rem, 1.6vw, 0.95rem);
+  }
+
+  .pathField {
+    --tf-height: 44px;
+    --tf-radius: 10px;
+    --tf-padding-inline: 12px;
+    --tf-gap: 8px;
+    --tf-font-size: 0.9rem;
+    --tf-icon-size: 16px;
+    --tf-error-size: 0.8rem;
+    --tf-action-gap: 6px;
+    --tf-action-padding-inline: 14px;
+    --tf-action-font-size: 0.9rem;
+    --tf-action-icon-size: 16px;
+  }
+
+  .btnPrimary {
+    height: 50px;
+    padding-inline: 24px;
+    font-size: 1rem;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardSlot {
+    animation: none;
+  }
+
+  .btn,
+  .pathField {
+    transition: none;
+  }
+}

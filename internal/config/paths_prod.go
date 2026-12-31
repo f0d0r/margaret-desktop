@@ -18,8 +18,12 @@ func defaultConfigDir() (string, error) {
 	return filepath.Join(base, appDirName), nil
 }
 
-// Production builds resolve the library from config.json or the welcome flow,
-// not from a built-in dev path.
+// defaultLibraryDir returns the suggested library location for production
+// builds: <user home>/Margaret Library.
 func defaultLibraryDir() (string, error) {
-	return "", nil
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("resolve user home dir: %w", err)
+	}
+	return filepath.Join(home, "Margaret Library"), nil
 }

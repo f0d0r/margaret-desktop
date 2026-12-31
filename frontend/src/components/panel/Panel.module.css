@@ -1,11 +1,17 @@
 .panel {
   position: relative;
-  overflow: hidden;
+  overflow: var(--panel-overflow, hidden);
   background: var(--panel-background, var(--glass-bg));
   border: var(--panel-border, 1px solid var(--glass-border));
   border-radius: var(--panel-radius, 16px);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: var(
+    --panel-backdrop-filter,
+    blur(var(--glass-blur)) saturate(var(--glass-sat))
+  );
+  backdrop-filter: var(
+    --panel-backdrop-filter,
+    blur(var(--glass-blur)) saturate(var(--glass-sat))
+  );
   box-shadow: var(
     --panel-shadow,
     inset 0 1px 0 var(--glass-inner-highlight),
