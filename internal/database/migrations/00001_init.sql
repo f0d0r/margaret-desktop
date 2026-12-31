@@ -44,6 +44,8 @@ CREATE TABLE books (
     UNIQUE (folder_author_id, dir_key)
 );
 
+CREATE INDEX idx_books_created_at_id ON books(created_at DESC, id DESC);
+
 CREATE TABLE book_authors (
     book_id   INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
     author_id INTEGER NOT NULL REFERENCES authors(id) ON DELETE RESTRICT,
@@ -126,6 +128,7 @@ CREATE TABLE book_languages (
 CREATE INDEX idx_book_languages_code ON book_languages(language_code);
 
 -- +goose Down
+DROP INDEX idx_books_created_at_id;
 DROP TABLE IF EXISTS book_languages;
 DROP TABLE IF EXISTS book_tags;
 DROP TABLE IF EXISTS tags;

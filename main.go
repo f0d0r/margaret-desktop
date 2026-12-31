@@ -2,7 +2,12 @@ package main
 
 import (
 	"embed"
+	"fmt"
 	"log"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -12,6 +17,52 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+// coverHandler serves book covers from the open library under
+// /library-covers/{bookId} and delegates everything else to the embedded
+// frontend assets.
+type coverHandler struct {
+	manager  *library.Manager
+	fallback http.Handler
+}
+
+func (h *coverHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if !strings.HasPrefix(r.URL.Path, "/library-covers/") {
+		h.fallback.ServeHTTP(w, r)
+		return
+	}
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	idText := strings.TrimPrefix(r.URL.Path, "/library-covers/")
+	id, err := strconv.ParseInt(idText, 10, 64)
+	if err != nil || id <= 0 {
+		http.NotFound(w, r)
+		return
+	}
+
+	path, info, err := h.manager.CoverFile(id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	file, err := os.Open(path)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer func() { _ = file.Close() }()
+
+	w.Header().Set("ETag", fmt.Sprintf(`"%d-%d"`, info.Size(), info.ModTime().UnixNano()))
+	if r.URL.Query().Get("v") == strconv.FormatInt(info.ModTime().Unix(), 10) {
+		w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+	}
+	http.ServeContent(w, r, "cover.jpg", info.ModTime(), file)
+}
 
 func main() {
 	manager := library.NewManager()
@@ -36,7 +87,10 @@ func main() {
 			application.NewService(services.NewLibraryService(manager)),
 		},
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(assets),
+			Handler: &coverHandler{
+				manager:  manager,
+				fallback: application.AssetFileServerFS(assets),
+			},
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,

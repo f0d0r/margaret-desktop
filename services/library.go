@@ -3,6 +3,7 @@ package services
 import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"github.com/f0d0r/margaret-desktop/internal/database"
 	"github.com/f0d0r/margaret-desktop/internal/library"
 )
 
@@ -29,4 +30,9 @@ func (s *LibraryService) PickLibraryFolder() (string, error) {
 		CanCreateDirectories(true).
 		SetTitle("Select library folder").
 		PromptForSingleSelection()
+}
+
+// ListBooks returns a paginated list of books in the library.
+func (s *LibraryService) ListBooks(params database.PageParams) (database.Page[library.BookListItem], error) {
+	return s.manager.ListBooks(params)
 }
