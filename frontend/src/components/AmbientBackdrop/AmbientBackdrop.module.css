@@ -1,0 +1,85 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 58% at 14% 6%, var(--bg-warm-glow), transparent 62%),
+    radial-gradient(ellipse 60% 60% at 88% 28%, var(--bg-cool-glow), transparent 66%),
+    radial-gradient(ellipse 55% 50% at 48% 100%, var(--bg-deep-glow), transparent 70%),
+    linear-gradient(155deg, #1b1629 0%, var(--bg-base) 52%, var(--bg-vignette) 100%);
+}
+
+.ray {
+  position: absolute;
+  inset-block: -15%;
+  width: 14vw;
+  min-width: 140px;
+  opacity: var(--bg-ray-opacity);
+  filter: blur(28px);
+  transform: skewX(-6deg);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 240, 224, 0.42) 0%,
+    hsla(var(--accent-hue), 72%, 68%, 0.24) 38%,
+    transparent 82%
+  );
+}
+
+.ray1 {
+  inset-inline-start: 10%;
+  width: 12vw;
+  opacity: calc(var(--bg-ray-opacity) * 0.9);
+}
+
+.ray2 {
+  inset-inline-start: 28%;
+  width: 18vw;
+  opacity: calc(var(--bg-ray-opacity) * 0.55);
+}
+
+.ray3 {
+  inset-inline-start: 50%;
+  width: 9vw;
+  opacity: calc(var(--bg-ray-opacity) * 0.35);
+  transform: skewX(4deg);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+}
+
+.orbWarm {
+  width: 44vw;
+  height: 44vw;
+  top: -16vw;
+  inset-inline-start: -8vw;
+  background: radial-gradient(circle, var(--bg-warm-glow), transparent 68%);
+}
+
+.orbAccent {
+  width: 40vw;
+  height: 40vw;
+  top: 8vh;
+  inset-inline-end: -10vw;
+  background: radial-gradient(circle, var(--bg-cool-glow), transparent 68%);
+}
+
+.orbDeep {
+  width: 36vw;
+  height: 36vw;
+  bottom: -14vw;
+  inset-inline-start: 30vw;
+  background: radial-gradient(circle, var(--bg-deep-glow), transparent 72%);
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}

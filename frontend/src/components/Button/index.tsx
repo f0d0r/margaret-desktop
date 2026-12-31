@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Icon } from "../icon";
-import type { IconName } from "../icon";
+import { Icon } from "../Icon";
+import type { IconName } from "../Icon";
 import styles from "./Button.module.css";
 
 type ButtonVariant = "default" | "nav";

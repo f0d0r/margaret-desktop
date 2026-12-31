@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { m } from "../../paraglide/messages";
 import { AVAILABLE_LOCALES, LANGUAGE_NAMES } from "../../i18n/locale";
 import { useLanguage } from "../../i18n/useLanguage";
-import { Icon } from "../icon";
+import { Icon } from "../Icon";
 import styles from "./LanguageSwitcher.module.css";
 
 export function LanguageSwitcher() {

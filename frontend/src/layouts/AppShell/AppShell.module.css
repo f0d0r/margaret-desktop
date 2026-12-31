@@ -1,0 +1,36 @@
+.shell {
+  position: relative;
+  z-index: var(--z-app);
+  background: var(--window-bg);
+  display: grid;
+  grid-template-rows: var(--topbar-height) minmax(0, 1fr) var(--statusbar-height);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: var(--primary-nav-width) minmax(0, 1fr);
+  min-height: 0;
+  transition: grid-template-columns var(--motion-duration) var(--motion-ease);
+}
+
+.workspace > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.shell[data-nav="closed"] .workspace {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.shell[data-nav="closed"] .workspace > :first-child {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.content {
+  overflow: auto;
+}
