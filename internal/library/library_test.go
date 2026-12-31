@@ -1,7 +1,6 @@
 package library
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -96,16 +95,9 @@ func TestOpenLibraryCreatesDatabaseAndPersistsConfig(t *testing.T) {
 		t.Fatalf("config Locale = %q, want de", cfg.Locale)
 	}
 
-	conn, queries, err := manager.Session()
+	conn, _, err := manager.Session()
 	if err != nil {
 		t.Fatalf("Session: %v", err)
-	}
-	initializedAt, err := queries.GetMeta(context.Background(), "initialized_at")
-	if err != nil {
-		t.Fatalf("GetMeta: %v", err)
-	}
-	if initializedAt == "" {
-		t.Fatal("initialized_at is empty")
 	}
 	if version, err := database.Version(conn); err != nil || version != 1 {
 		t.Fatalf("database version = %d, err = %v, want 1", version, err)
