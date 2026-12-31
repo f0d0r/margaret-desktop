@@ -5,10 +5,10 @@ import {
 } from "../../../bindings/github.com/f0d0r/margaret-desktop/services";
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
-import { Icon } from "../../components/icon";
-import { LanguageSwitcher } from "../../components/language-switcher";
-import Panel from "../../components/panel";
-import { PathPicker } from "../../components/path-picker";
+import { Icon } from "../../components/Icon";
+import { LanguageSwitcher } from "../../components/LanguageSwitcher";
+import Panel from "../../components/Panel";
+import { PathPicker } from "../../components/PathPicker";
 import styles from "./WelcomeScreen.module.css";
 
 interface WelcomeScreenProps {

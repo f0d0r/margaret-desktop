@@ -2,9 +2,9 @@ import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { DialogService } from "../../../bindings/github.com/f0d0r/margaret-desktop/services";
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
-import { Icon } from "../icon";
-import { TextField } from "../text-field";
-import type { TextFieldProps } from "../text-field";
+import { Icon } from "../Icon";
+import { TextField } from "../TextField";
+import type { TextFieldProps } from "../TextField";
 import styles from "./PathPicker.module.css";
 
 export type PathPickerMode = "file" | "folder";

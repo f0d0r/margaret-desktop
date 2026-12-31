@@ -1,25 +1,49 @@
-import { useState } from "react";
-import { m } from "../../paraglide/messages";
-import { useLanguage } from "../../i18n/useLanguage";
-import Panel from "../../components/panel";
-import { TitleBar } from "../../components/title-bar";
-import styles from "./MainScreen.module.css";
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { useState, type ComponentType } from "react";
+import type { PrimaryNavScreen } from "../../components/PrimaryNav";
+import type { ViewMode } from "../../components/TitleBar";
+import { AppShell } from "../../layouts/AppShell";
+import { ShellContext } from "../../layouts/AppShell/ShellContext";
+import AuthorsScreen from "../authors";
+import LibraryScreen from "../library";
+import PublishersScreen from "../publishers";
+import SeriesScreen from "../series";
+
+const SCREENS: Record<PrimaryNavScreen, ComponentType> = {
+  library: LibraryScreen,
+  series: SeriesScreen,
+  authors: AuthorsScreen,
+  publishers: PublishersScreen,
+};
 
 export default function MainScreen() {
-  useLanguage();
+  const [screen, setScreen] = useState<PrimaryNavScreen>("library");
   const [query, setQuery] = useState("");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [navOpen, setNavOpen] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(true);
+
+  const Center = SCREENS[screen];
 
   return (
-    <div className={styles.app}>
-      <TitleBar query={query} onQueryChange={setQuery} />
-
-      <main className={styles.content}>
-        <Panel as="section" className="card">
-          <p className="eyebrow">{m.starterEyebrow()}</p>
-          <h1>Margaret</h1>
-          <p className="lead">{m.starterLead()}</p>
-        </Panel>
-      </main>
-    </div>
+    <ShellContext.Provider
+      value={{
+        screen,
+        navigate: setScreen,
+        query,
+        setQuery,
+        viewMode,
+        setViewMode,
+        navOpen,
+        setNavOpen,
+        detailsOpen,
+        setDetailsOpen,
+      }}
+    >
+      <AppShell>
+        <Center />
+      </AppShell>
+    </ShellContext.Provider>
   );
 }

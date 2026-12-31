@@ -13,6 +13,14 @@
   --glow-strength: 0.52;
   --accent-glow-soft: hsla(var(--accent-hue), 92%, 66%, calc(var(--glow-strength) * 0.42));
 
+  --bg-base: #12101a;
+  --bg-vignette: #0d0b14;
+  --bg-ray-opacity: 0.46;
+  --bg-warm-glow: hsla(34, 82%, 62%, 0.26);
+  --bg-cool-glow: hsla(var(--accent-hue), 80%, 58%, 0.34);
+  --bg-deep-glow: hsla(calc(var(--accent-hue) - 24), 62%, 38%, 0.36);
+  --grain-opacity: 0.032;
+
   --text-primary: #f6f4ff;
   --text-secondary: #b9b2d3;
   --text-muted: #8a82a6;
@@ -28,14 +36,24 @@
   --glass-bg: rgba(24, 21, 39, var(--glass-opacity));
   --glass-border: rgba(255, 255, 255, var(--border-alpha));
   --glass-inner-highlight: rgba(255, 255, 255, 0.08);
+  --window-bg: rgba(18, 15, 29, 0.54);
+  --panel-divider: rgba(255, 255, 255, 0.08);
   --panel-radius: 16px;
   --pill-radius: 999px;
 
   --topbar-height: 40px;
-  --sidebar-width: 244px;
+  --primary-nav-width: 244px;
+  --statusbar-height: 34px;
   --panel-gap: 14px;
   --shell-padding: 12px;
 
+  --primary-nav-art-opacity: 0.94;
+  --primary-nav-art-fade: 42%;
+  --primary-nav-art-shift-y: 0px;
+
   --motion-duration: 210ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --z-backdrop: 0;
+  --z-app: 1;
 }

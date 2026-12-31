@@ -1,7 +1,7 @@
 import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { Icon } from "../icon";
-import type { IconName } from "../icon";
+import { Icon } from "../Icon";
+import type { IconName } from "../Icon";
 import styles from "./TextField.module.css";
 
 export interface TextFieldProps

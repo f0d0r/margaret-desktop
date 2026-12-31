@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
-import { Icon } from "../icon";
-import type { IconName } from "../icon";
+import { Icon } from "../Icon";
+import type { IconName } from "../Icon";
 import styles from "./SearchField.module.css";
 
 export interface SearchFieldProps {
