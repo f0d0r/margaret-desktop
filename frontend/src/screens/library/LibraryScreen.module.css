@@ -20,6 +20,12 @@
   align-content: start;
 }
 
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .sentinel {
   height: 1px;
 }

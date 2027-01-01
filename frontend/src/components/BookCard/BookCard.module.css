@@ -3,9 +3,11 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  height: 100%;
 }
 
 .info {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -32,4 +34,24 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  min-height: 15px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.bookmark {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+
+.bookmarkActive {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent-strong);
 }

@@ -1,16 +1,17 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 import { useEffect, useRef } from "react";
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
 import { BookCard } from "../../components/BookCard";
+import { BookListRow } from "../../components/BookListRow";
 import { Button } from "../../components/Button";
 import { LibraryToolbar } from "../../components/LibraryToolbar";
+import { useShell } from "../../layouts/AppShell/ShellContext";
 import { useBooks } from "./useBooks";
 import styles from "./LibraryScreen.module.css";
 
 export default function LibraryScreen() {
   useLanguage();
+  const { viewMode, setViewMode } = useShell();
   const { books, hasMore, isLoading, isLoadingMore, error, loadMore, reload } = useBooks();
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -31,7 +32,7 @@ export default function LibraryScreen() {
 
   return (
     <div className={styles.layout}>
-      <LibraryToolbar />
+      <LibraryToolbar viewMode={viewMode} onViewModeChange={setViewMode} />
 
       {isLoading && books.length === 0 ? (
         <p className={styles.status} role="status">
@@ -49,11 +50,19 @@ export default function LibraryScreen() {
         </div>
       ) : (
         <div ref={scrollRef} className={styles.scroll} aria-busy={isLoadingMore || undefined}>
-          <div className={styles.grid}>
-            {books.map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
-          </div>
+          {viewMode === "grid" ? (
+            <div className={styles.grid}>
+              {books.map((book) => (
+                <BookCard key={book.id} book={book} />
+              ))}
+            </div>
+          ) : (
+            <div className={styles.list}>
+              {books.map((book) => (
+                <BookListRow key={book.id} book={book} />
+              ))}
+            </div>
+          )}
           {hasMore && <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />}
           {isLoadingMore && (
             <p className={styles.status} role="status">

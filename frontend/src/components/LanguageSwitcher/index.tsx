@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 import { useEffect, useId, useRef, useState } from "react";
 import { m } from "../../paraglide/messages";
 import { AVAILABLE_LOCALES, LANGUAGE_NAMES } from "../../i18n/locale";
