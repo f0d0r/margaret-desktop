@@ -242,3 +242,89 @@ func TestCoverFile(t *testing.T) {
 		t.Fatalf("CoverFile(unknown id) error = %v, want ErrCoverNotFound", err)
 	}
 }
+
+func TestListBooksFilterAndSort(t *testing.T) {
+	setupIsolatedConfig(t)
+	libraryPath := filepath.Join(t.TempDir(), "library")
+
+	manager := NewManager()
+	if err := manager.OpenLibrary(libraryPath); err != nil {
+		t.Fatalf("OpenLibrary: %v", err)
+	}
+	defer func() { _ = manager.Disconnect() }()
+
+	conn, _, err := manager.Session()
+	if err != nil {
+		t.Fatalf("Session: %v", err)
+	}
+	frankID := seedAuthor(t, conn, "Frank Herbert", "Frank Herbert")
+	authorIDs := map[string]int64{
+		"Frank Herbert": frankID,
+		"Brian Herbert": seedAuthor(t, conn, "Brian Herbert", "Brian Herbert"),
+		"Isaac Asimov":  seedAuthor(t, conn, "Isaac Asimov", "Isaac Asimov"),
+	}
+	seedBook(t, conn, libraryPath, frankID, authorIDs, seedBookSpec{
+		title: "Dune", dirName: "Dune", createdAt: "2026-01-03T00:00:00Z",
+		rating:  sql.NullFloat64{Float64: 4.5, Valid: true},
+		authors: []string{"Brian Herbert", "Frank Herbert"},
+	})
+	seedBook(t, conn, libraryPath, frankID, authorIDs, seedBookSpec{
+		title: "Dune Messiah", dirName: "Dune Messiah", createdAt: "2026-01-02T00:00:00Z",
+		authors: []string{"Frank Herbert"},
+	})
+	seedBook(t, conn, libraryPath, frankID, authorIDs, seedBookSpec{
+		title: "Children of Dune", dirName: "Children of Dune", createdAt: "2026-01-01T00:00:00Z",
+		rating:  sql.NullFloat64{Float64: 5.0, Valid: true},
+		authors: []string{"Frank Herbert"},
+	})
+	seedBook(t, conn, libraryPath, authorIDs["Isaac Asimov"], authorIDs, seedBookSpec{
+		title: "Foundation", dirName: "Foundation", createdAt: "2026-01-04T00:00:00Z",
+		rating:  sql.NullFloat64{Float64: 4.0, Valid: true},
+		authors: []string{"Isaac Asimov"},
+	})
+
+	assertTitles := func(params database.PageParams, want []string, wantTotal int64) {
+		t.Helper()
+		page, err := manager.ListBooks(params)
+		if err != nil {
+			t.Fatalf("ListBooks(%+v): %v", params, err)
+		}
+		got := make([]string, len(page.Items))
+		for i, item := range page.Items {
+			got[i] = item.Title
+		}
+		if strings.Join(got, "|") != strings.Join(want, "|") {
+			t.Fatalf("ListBooks(%+v) titles = %v, want %v", params, got, want)
+		}
+		if page.Total != wantTotal {
+			t.Fatalf("ListBooks(%+v) total = %d, want %d", params, page.Total, wantTotal)
+		}
+	}
+
+	// Filter by title substring (case-insensitive, trimmed), recent order.
+	assertTitles(database.PageParams{Query: "  DUNE "},
+		[]string{"Dune", "Dune Messiah", "Children of Dune"}, 3)
+	// Filter by co-author name (not the folder author).
+	assertTitles(database.PageParams{Query: "brian"}, []string{"Dune"}, 1)
+	// Filter by author name, uppercase query.
+	assertTitles(database.PageParams{Query: "ASIMOV"}, []string{"Foundation"}, 1)
+	// "%" is a literal character in substring search, not a wildcard.
+	assertTitles(database.PageParams{Query: "%"}, nil, 0)
+
+	// Sorting.
+	assertTitles(database.PageParams{Sort: "title"},
+		[]string{"Children of Dune", "Dune", "Dune Messiah", "Foundation"}, 4)
+	assertTitles(database.PageParams{Sort: "author"},
+		[]string{"Dune", "Dune Messiah", "Children of Dune", "Foundation"}, 4)
+	assertTitles(database.PageParams{Sort: "rating"},
+		[]string{"Children of Dune", "Dune", "Foundation", "Dune Messiah"}, 4)
+	// Unknown sort falls back to recent.
+	assertTitles(database.PageParams{Sort: "bogus"},
+		[]string{"Foundation", "Dune", "Dune Messiah", "Children of Dune"}, 4)
+
+	// Pagination within a filtered, sorted set.
+	assertTitles(database.PageParams{Query: "dune", Sort: "title", Limit: 2, Offset: 0},
+		[]string{"Children of Dune", "Dune"}, 3)
+	assertTitles(database.PageParams{Query: "dune", Sort: "title", Limit: 2, Offset: 2},
+		[]string{"Dune Messiah"}, 3)
+}
