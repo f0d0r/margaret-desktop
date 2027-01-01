@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 import { baseLocale, isLocale, type Locale } from "../paraglide/runtime";
 
 /** localStorage key used when the Wails config service is unavailable (browser preview). */

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
 import { Button } from "../Button";

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Copyright (c) 2018-Present Lea Anthony
-# SPDX-License-Identifier: MIT
 
 # Fail script on any error
 set -euxo pipefail

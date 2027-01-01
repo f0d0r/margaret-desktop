@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 import { ConfigService } from "../../bindings/github.com/f0d0r/margaret-desktop/services";
 import type { Locale } from "../paraglide/runtime";
 import { LOCALE_FALLBACK_STORAGE_KEY } from "../i18n/locale";

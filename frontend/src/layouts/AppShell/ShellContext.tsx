@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 import { createContext, useContext } from "react";
 import type { PrimaryNavScreen } from "../../components/PrimaryNav";
 import type { ViewMode } from "../../components/TitleBar";
