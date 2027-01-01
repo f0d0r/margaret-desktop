@@ -22,9 +22,10 @@ const (
 // has no cover.jpg in the library folder.
 var ErrCoverNotFound = errors.New("cover not found")
 
-// ListBooks returns one page of books in the open library, ordered by most
-// recently added first. Query and Sort in params are accepted for forward
-// compatibility but not applied yet (search/sorting is a follow-up).
+// ListBooks returns one page of books in the open library, filtered by
+// params.Query (case-insensitive substring match on title or any author name)
+// and ordered by params.Sort (recent | title | author | rating; unknown values
+// fall back to recent). Total counts the filtered set.
 func (m *Manager) ListBooks(params database.PageParams) (database.Page[BookListItem], error) {
 	params = normalizePageParams(params)
 
@@ -34,29 +35,31 @@ func (m *Manager) ListBooks(params database.PageParams) (database.Page[BookListI
 	}
 
 	ctx := context.Background()
+	items := make([]BookListItem, 0, params.Limit)
+	appendRow := func(id int64, title, authors string, bookmarked int64, rating sql.NullFloat64, authorDir, bookDir string) {
+		items = append(items, BookListItem{
+			ID:         id,
+			Title:      title,
+			Authors:    authors,
+			Bookmarked: bookmarked != 0,
+			Rating:     float64Ptr(rating),
+			CoverURL:   coverURL(sess.root, id, authorDir, bookDir),
+		})
+	}
+
 	rows, err := sess.queries.ListBooks(ctx, db.ListBooksParams{
-		Offset: int64(params.Offset),
-		Limit:  int64(params.Limit),
+		Term: params.Query, SortKey: params.Sort, Offset: int64(params.Offset), Limit: int64(params.Limit),
 	})
 	if err != nil {
 		return database.Page[BookListItem]{}, fmt.Errorf("list books: %w", err)
 	}
-
-	total, err := sess.queries.CountBooks(ctx)
-	if err != nil {
-		return database.Page[BookListItem]{}, fmt.Errorf("count books: %w", err)
+	for _, row := range rows {
+		appendRow(row.ID, row.Title, row.Authors, row.Bookmarked, row.Rating, row.AuthorDir, row.BookDir)
 	}
 
-	items := make([]BookListItem, 0, len(rows))
-	for _, row := range rows {
-		items = append(items, BookListItem{
-			ID:         row.ID,
-			Title:      row.Title,
-			Authors:    row.Authors,
-			Bookmarked: row.Bookmarked != 0,
-			Rating:     float64Ptr(row.Rating),
-			CoverURL:   coverURL(sess.root, row),
-		})
+	total, err := sess.queries.CountBooks(ctx, params.Query)
+	if err != nil {
+		return database.Page[BookListItem]{}, fmt.Errorf("count books: %w", err)
 	}
 
 	return database.Page[BookListItem]{Items: items, Total: total}, nil
@@ -97,6 +100,13 @@ func (m *Manager) CoverFile(bookID int64) (string, os.FileInfo, error) {
 }
 
 func normalizePageParams(params database.PageParams) database.PageParams {
+	params.Query = strings.TrimSpace(params.Query)
+	switch params.Sort {
+	case "recent", "title", "author", "rating":
+		// keep
+	default:
+		params.Sort = "recent"
+	}
 	if params.Limit <= 0 {
 		params.Limit = defaultPageLimit
 	}
@@ -119,8 +129,8 @@ func float64Ptr(v sql.NullFloat64) *float64 {
 
 // coverURL builds the frontend URL for a book's cover file, or nil when the
 // book has no cover.jpg inside the library folder.
-func coverURL(root string, row db.ListBooksRow) *string {
-	path, ok := coverPath(root, row.AuthorDir, row.BookDir)
+func coverURL(root string, bookID int64, authorDir, bookDir string) *string {
+	path, ok := coverPath(root, authorDir, bookDir)
 	if !ok {
 		return nil
 	}
@@ -128,7 +138,7 @@ func coverURL(root string, row db.ListBooksRow) *string {
 	if err != nil {
 		return nil
 	}
-	url := fmt.Sprintf("/library-covers/%d?v=%d", row.ID, info.ModTime().Unix())
+	url := fmt.Sprintf("/library-covers/%d?v=%d", bookID, info.ModTime().Unix())
 	return &url
 }
 

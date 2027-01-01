@@ -1,18 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
 import { BookCard } from "../../components/BookCard";
 import { BookListRow } from "../../components/BookListRow";
 import { Button } from "../../components/Button";
-import { LibraryToolbar } from "../../components/LibraryToolbar";
+import { LibraryToolbar, type BookSort } from "../../components/LibraryToolbar";
 import { useShell } from "../../layouts/AppShell/ShellContext";
 import { useBooks } from "./useBooks";
 import styles from "./LibraryScreen.module.css";
 
 export default function LibraryScreen() {
   useLanguage();
-  const { viewMode, setViewMode } = useShell();
-  const { books, hasMore, isLoading, isLoadingMore, error, loadMore, reload } = useBooks();
+  const { viewMode, setViewMode, query, setQuery } = useShell();
+  const [sort, setSort] = useState<BookSort>("recent");
+  const { books, hasMore, isLoading, isLoadingMore, error, loadMore, reload } = useBooks(query, sort);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -32,7 +33,7 @@ export default function LibraryScreen() {
 
   return (
     <div className={styles.layout}>
-      <LibraryToolbar viewMode={viewMode} onViewModeChange={setViewMode} />
+      <LibraryToolbar viewMode={viewMode} onViewModeChange={setViewMode} sort={sort} onSortChange={setSort} />
 
       {isLoading && books.length === 0 ? (
         <p className={styles.status} role="status">
@@ -42,6 +43,11 @@ export default function LibraryScreen() {
         <div className={styles.state} role="alert">
           <p className={styles.stateText}>{m.booksLoadError()}</p>
           <Button onClick={reload}>{m.booksRetry()}</Button>
+        </div>
+      ) : books.length === 0 && query.trim() !== "" ? (
+        <div className={styles.state}>
+          <h2 className={styles.stateTitle}>{m.booksNoMatchesTitle()}</h2>
+          <Button onClick={() => setQuery("")}>{m.searchClear()}</Button>
         </div>
       ) : books.length === 0 ? (
         <div className={styles.state}>
