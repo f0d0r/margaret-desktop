@@ -14,8 +14,6 @@ export type ViewMode = "grid" | "list";
 export interface TitleBarProps {
   query: string;
   onQueryChange: (value: string) => void;
-  viewMode: ViewMode;
-  onViewModeChange: (mode: ViewMode) => void;
   detailsOpen: boolean;
   onDetailsOpenChange: (open: boolean) => void;
   navOpen: boolean;
@@ -27,8 +25,6 @@ export interface TitleBarProps {
 export function TitleBar({
   query,
   onQueryChange,
-  viewMode,
-  onViewModeChange,
   detailsOpen,
   onDetailsOpenChange,
   navOpen,
@@ -91,32 +87,14 @@ export function TitleBar({
 
       <div className={styles.actions}>
         <LanguageSwitcher />
-        <ButtonGroup label={m.viewModeLabel()} variant="segmented">
-          <Button
-            icon="Grid"
-            aria-label={m.gridView()}
-            title={m.gridView()}
-            size="sm"
-            pressed={viewMode === "grid"}
-            onClick={() => onViewModeChange("grid")}
-          />
-          <Button
-            icon="List"
-            aria-label={m.listView()}
-            title={m.listView()}
-            size="sm"
-            pressed={viewMode === "list"}
-            onClick={() => onViewModeChange("list")}
-          />
-          <Button
-            icon="PanelRight"
-            aria-label={m.toggleDetailsPanel()}
-            title={m.toggleDetailsPanel()}
-            size="sm"
-            pressed={detailsOpen}
-            onClick={() => onDetailsOpenChange(!detailsOpen)}
-          />
-        </ButtonGroup>
+        <Button
+          icon="PanelRight"
+          aria-label={m.toggleDetailsPanel()}
+          title={m.toggleDetailsPanel()}
+          size="sm"
+          pressed={detailsOpen}
+          onClick={() => onDetailsOpenChange(!detailsOpen)}
+        />
       </div>
     </header>
   );

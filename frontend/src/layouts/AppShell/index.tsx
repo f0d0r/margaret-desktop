@@ -14,8 +14,7 @@ export interface AppShellProps {
 }
 
 export function AppShell({ children, className }: AppShellProps) {
-  const { screen, navigate, query, setQuery, viewMode, setViewMode, navOpen, setNavOpen, detailsOpen, setDetailsOpen } =
-    useShell();
+  const { screen, navigate, query, setQuery, navOpen, setNavOpen, detailsOpen, setDetailsOpen } = useShell();
 
   const classes = [styles.shell, className].filter(Boolean).join(" ");
 
@@ -26,8 +25,6 @@ export function AppShell({ children, className }: AppShellProps) {
         <TitleBar
           query={query}
           onQueryChange={setQuery}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
           detailsOpen={detailsOpen}
           onDetailsOpenChange={setDetailsOpen}
           navOpen={navOpen}

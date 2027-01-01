@@ -22,6 +22,8 @@ import { settingsIcon } from "./Settings";
 import { chevronDownIcon } from "./ChevronDown";
 import { filterIcon } from "./Filter";
 import { bookmarkIcon } from "./Bookmark";
+import { bookmarkSolidIcon } from "./BookmarkSolid";
+import { starIcon } from "./Star";
 import { moreIcon } from "./More";
 import { tagIcon } from "./Tag";
 import { globeIcon } from "./Globe";
@@ -59,6 +61,8 @@ const icons = {
   ChevronDown: chevronDownIcon,
   Filter: filterIcon,
   Bookmark: bookmarkIcon,
+  BookmarkSolid: bookmarkSolidIcon,
+  Star: starIcon,
   More: moreIcon,
   Tag: tagIcon,
   Globe: globeIcon,

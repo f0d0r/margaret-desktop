@@ -1,0 +1,8 @@
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--star-color);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
