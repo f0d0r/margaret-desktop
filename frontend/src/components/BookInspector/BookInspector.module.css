@@ -59,9 +59,13 @@
 }
 
 .cover {
+  /* Natural aspect ratio: the box hugs the image instead of cropping it
+     (too-narrow covers) or letting it float (too-wide covers). Width sets
+     the size; height follows the image. */
   width: 170px;
+  height: auto;
+  max-height: 260px;
   flex: none;
-  aspect-ratio: var(--cover-aspect);
   object-fit: cover;
   border-radius: var(--card-radius);
   box-shadow:
