@@ -92,6 +92,39 @@
   border-radius: 9px;
 }
 
+/* Circle variant: round glass button with a thin border (draft .circle-control). */
+
+.circle {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-border);
+  flex: none;
+}
+
+.circle:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+.circle.pressed {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  box-shadow: 0 0 14px var(--accent-glow-soft);
+}
+
+.circle.sm {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.circle.md {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
 /* Sizes */
 
 .sm {

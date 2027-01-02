@@ -36,3 +36,8 @@ func (s *LibraryService) PickLibraryFolder() (string, error) {
 func (s *LibraryService) ListBooks(params database.PageParams) (database.Page[library.BookListItem], error) {
 	return s.manager.ListBooks(params)
 }
+
+// GetBookDetails returns the full details of one book for the inspector.
+func (s *LibraryService) GetBookDetails(bookID int64) (library.BookDetails, error) {
+	return s.manager.GetBookDetails(bookID)
+}

@@ -1,0 +1,31 @@
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px 28px;
+  text-align: center;
+}
+
+.art {
+  width: min(260px, 100%);
+  height: auto;
+  user-select: none;
+}
+
+.title {
+  margin: 28px 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.hint {
+  margin: 10px 0 0;
+  max-width: 230px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,275 @@
+/* BookInspector: draft inspector ported to the frontend tokens. The
+   blurred cover ambient sits behind a darkening shade; content scrolls
+   inside. Inline-start reserves the splitter pill zone (32px). */
+
+.inspector {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: rgba(16, 14, 28, 0.55);
+}
+
+.ambient {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  object-position: center 22%;
+  filter: blur(26px) saturate(1.2);
+  opacity: 0.5;
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 14, 28, 0.25) 0%,
+    rgba(18, 16, 30, 0.72) 48%,
+    rgba(16, 14, 26, 0.9) 100%
+  );
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 20px 20px 32px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.topRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: -10px;
+}
+
+.coverWrap {
+  display: flex;
+  justify-content: center;
+  padding-block-start: 4px;
+}
+
+.cover {
+  width: 170px;
+  flex: none;
+  aspect-ratio: var(--cover-aspect);
+  object-fit: cover;
+  border-radius: var(--card-radius);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(255, 255, 255, 0.16);
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+.cover:hover {
+  transform: scale(1.025);
+}
+
+.heading {
+  margin-block-start: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.author {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.description {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.58;
+  color: rgba(235, 230, 250, 0.88);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding-block: 6px;
+  margin-block-start: auto;
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 18px 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  font-size: 0.78rem;
+}
+
+.metaIcon {
+  width: 15px;
+  height: 15px;
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+.metaKey {
+  color: var(--text-secondary);
+}
+
+.metaValue {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Identifiers: own headed segment between the meta list and tags. */
+.identifiers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--panel-divider);
+  padding-top: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.identifiersList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.identifierRow {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.74rem;
+}
+
+.identifierScheme {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.identifierValue {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tags (Dalibre-style): unlabelled neutral chips between details and formats. */
+.tagsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tagChip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Formats list (Dalibre/Calibre-style): one row per file, sorted by format. */
+.formats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formatsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formatRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 0.74rem;
+}
+
+.formatChip {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--chip-color, var(--text-secondary)) 45%, transparent);
+  background: color-mix(in srgb, var(--chip-color, var(--text-secondary)) 16%, transparent);
+  color: var(--chip-color, var(--text-secondary));
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Chip colours key off the margaret-ebook-library FileTypes. */
+.chip_epub { --chip-color: #4ade80; }
+.chip_mobi { --chip-color: #fbbf24; }
+.chip_fb { --chip-color: #2dd4bf; }
+.chip_lit { --chip-color: #60a5fa; }
+.chip_palmdoc { --chip-color: #c084fc; }
+.chip_ereader { --chip-color: #fb7185; }
+.chip_chm { --chip-color: #22d3ee; }
+.chip_lrf { --chip-color: #fb923c; }
+
+.formatName {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+
+.formatSize {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.formatDownload {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+}

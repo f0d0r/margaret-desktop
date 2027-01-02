@@ -3,7 +3,7 @@ import { Icon } from "../Icon";
 import type { IconName } from "../Icon";
 import styles from "./Button.module.css";
 
-type ButtonVariant = "default" | "nav";
+type ButtonVariant = "default" | "nav" | "circle";
 type ButtonTone = "default" | "danger";
 type ButtonSize = "sm" | "md";
 
@@ -42,12 +42,13 @@ export function Button({
     console.warn("Button: icon-only buttons require an aria-label.");
   }
 
-  const iconSize = variant === "nav" ? 18 : size === "sm" ? 14 : 16;
+  const iconSize =
+    variant === "nav" ? 18 : variant === "circle" ? (size === "sm" ? 15 : 16) : size === "sm" ? 14 : 16;
   const classes = [
     styles.button,
     styles[variant],
     styles[size],
-    !hasLabel && styles.iconOnly,
+    !hasLabel && variant !== "circle" && styles.iconOnly,
     pressed && styles.pressed,
     tone === "danger" && styles.danger,
     className,

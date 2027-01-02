@@ -12,8 +12,6 @@ export type ViewMode = "grid" | "list";
 export interface TitleBarProps {
   query: string;
   onQueryChange: (value: string) => void;
-  detailsOpen: boolean;
-  onDetailsOpenChange: (open: boolean) => void;
   navOpen: boolean;
   onNavOpenChange: (open: boolean) => void;
   screen: PrimaryNavScreen;
@@ -23,8 +21,6 @@ export interface TitleBarProps {
 export function TitleBar({
   query,
   onQueryChange,
-  detailsOpen,
-  onDetailsOpenChange,
   navOpen,
   onNavOpenChange,
   screen,
@@ -85,14 +81,6 @@ export function TitleBar({
 
       <div className={styles.actions}>
         <LanguageSwitcher />
-        <Button
-          icon="PanelRight"
-          aria-label={m.toggleDetailsPanel()}
-          title={m.toggleDetailsPanel()}
-          size="sm"
-          pressed={detailsOpen}
-          onClick={() => onDetailsOpenChange(!detailsOpen)}
-        />
       </div>
     </header>
   );

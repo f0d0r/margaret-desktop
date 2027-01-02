@@ -48,3 +48,57 @@ WHERE sqlc.arg(term) = ''
 SELECT fa.dir_name AS author_dir, b.dir_name AS book_dir
 FROM books b JOIN authors fa ON fa.id = b.folder_author_id
 WHERE b.id = sqlc.arg(id);
+
+-- name: GetBookDetails :one
+SELECT
+    b.id,
+    b.title,
+    b.description,
+    b.published_date,
+    b.series_position,
+    b.rating,
+    b.bookmarked,
+    b.created_at,
+    p.id AS publisher_id,
+    p.name AS publisher_name,
+    s.id AS series_id,
+    s.name AS series_name,
+    fa.dir_name AS author_dir,
+    b.dir_name AS book_dir
+FROM books b
+JOIN authors fa ON fa.id = b.folder_author_id
+LEFT JOIN publishers p ON p.id = b.publisher_id
+LEFT JOIN series s ON s.id = b.series_id
+WHERE b.id = sqlc.arg(id);
+
+-- name: ListBookAuthors :many
+SELECT a.id, a.name
+FROM book_authors ba
+JOIN authors a ON a.id = ba.author_id
+WHERE ba.book_id = sqlc.arg(book_id)
+ORDER BY ba.position;
+
+-- name: ListBookTags :many
+SELECT t.id, t.name
+FROM book_tags bt
+JOIN tags t ON t.id = bt.tag_id
+WHERE bt.book_id = sqlc.arg(book_id)
+ORDER BY t.name COLLATE NOCASE ASC;
+
+-- name: ListBookIdentifiers :many
+SELECT id, scheme, value
+FROM book_identifiers
+WHERE book_id = sqlc.arg(book_id)
+ORDER BY id ASC;
+
+-- name: ListBookFiles :many
+SELECT id, format, file_name, size
+FROM book_files
+WHERE book_id = sqlc.arg(book_id)
+ORDER BY format COLLATE NOCASE ASC, id ASC;
+
+-- name: ListBookLanguages :many
+SELECT language_code
+FROM book_languages
+WHERE book_id = sqlc.arg(book_id)
+ORDER BY position ASC;

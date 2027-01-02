@@ -5,15 +5,22 @@ import { BookCard } from "../../components/BookCard";
 import { BookListRow } from "../../components/BookListRow";
 import { Button } from "../../components/Button";
 import { LibraryToolbar, type BookSort } from "../../components/LibraryToolbar";
+import { BookInspector } from "../../components/BookInspector";
+import { NoBookSelected } from "../../components/NoBookSelected";
+import { ScreenLayout } from "../../layouts/ScreenLayout";
 import { useShell } from "../../layouts/AppShell/ShellContext";
+import { useBookDetails } from "./useBookDetails";
 import { useBooks } from "./useBooks";
 import styles from "./LibraryScreen.module.css";
 
 export default function LibraryScreen() {
   useLanguage();
-  const { viewMode, setViewMode, query, setQuery } = useShell();
+  const { viewMode, setViewMode, query, setQuery, detailsOpen, setDetailsOpen } = useShell();
   const [sort, setSort] = useState<BookSort>("recent");
+  const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
   const { books, hasMore, isLoading, isLoadingMore, error, loadMore, reload } = useBooks(query, sort);
+  const { details, isLoading: detailsLoading, error: detailsError, reload: reloadDetails } =
+    useBookDetails(selectedBookId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -32,8 +39,10 @@ export default function LibraryScreen() {
   }, [loadMore]);
 
   return (
-    <div className={styles.layout}>
-      <LibraryToolbar viewMode={viewMode} onViewModeChange={setViewMode} sort={sort} onSortChange={setSort} />
+    <ScreenLayout
+      main={
+        <div className={styles.layout}>
+          <LibraryToolbar viewMode={viewMode} onViewModeChange={setViewMode} sort={sort} onSortChange={setSort} />
 
       {isLoading && books.length === 0 ? (
         <p className={styles.status} role="status">
@@ -59,13 +68,29 @@ export default function LibraryScreen() {
           {viewMode === "grid" ? (
             <div className={styles.grid}>
               {books.map((book) => (
-                <BookCard key={book.id} book={book} />
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  selected={book.id === selectedBookId}
+                  onSelect={() => {
+                    setSelectedBookId(book.id);
+                    setDetailsOpen(true);
+                  }}
+                />
               ))}
             </div>
           ) : (
             <div className={styles.list}>
               {books.map((book) => (
-                <BookListRow key={book.id} book={book} />
+                <BookListRow
+                  key={book.id}
+                  book={book}
+                  selected={book.id === selectedBookId}
+                  onSelect={() => {
+                    setSelectedBookId(book.id);
+                    setDetailsOpen(true);
+                  }}
+                />
               ))}
             </div>
           )}
@@ -84,7 +109,29 @@ export default function LibraryScreen() {
             </div>
           )}
         </div>
-      )}
-    </div>
+          )}
+        </div>
+      }
+      right={{
+        content:
+          selectedBookId == null ? (
+            <NoBookSelected />
+          ) : detailsLoading ? (
+            <div className={styles.state} role="status">
+              <p className={styles.stateText}>{m.detailsLoading()}</p>
+            </div>
+          ) : detailsError || !details ? (
+            <div className={styles.state} role="alert">
+              <p className={styles.stateText}>{m.detailsLoadError()}</p>
+              <Button onClick={reloadDetails}>{m.detailsRetry()}</Button>
+            </div>
+          ) : (
+            <BookInspector details={details} />
+          ),
+        open: detailsOpen,
+        onOpenChange: setDetailsOpen,
+        ariaLabel: m.toggleDetailsPanel(),
+      }}
+    />
   );
 }

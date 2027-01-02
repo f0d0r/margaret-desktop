@@ -26,6 +26,7 @@
   --text-muted: #8a82a6;
   --danger-hover: #ef4444;
   --star-color: #fbbf24;
+  --star-empty: rgba(255, 255, 255, 0.16);
 
   --text-xs: 0.72rem;
   --text-sm: 0.8125rem;
@@ -62,6 +63,14 @@
   --motion-duration: 210ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  --splitter-width: 22px;
+  --inspector-width: 314px;
+  --screen-left-width: 314px;
+  --screen-right-width: 314px;
+  --screen-bottom-height: 200px;
+  --screen-top-height: 200px;
+
+  --z-inspector: 31;
   --z-popover: 40;
   --z-backdrop: 0;
   --z-app: 1;

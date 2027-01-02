@@ -9,6 +9,7 @@
   grid-template-columns: 44px minmax(0, 300px) minmax(0, 220px) minmax(0, 1fr);
   align-items: center;
   gap: 14px;
+  height: 70px;
   padding: 8px 12px;
   min-width: 0;
   transition:
@@ -21,14 +22,27 @@
   --panel-background: rgba(255, 255, 255, 0.085);
 }
 
+.row {
+  cursor: pointer;
+}
+
+.row.selected {
+  --panel-background: rgba(255, 255, 255, 0.09);
+  --panel-border: 1px solid var(--accent-strong);
+  box-shadow:
+    0 0 18px var(--accent-glow-soft),
+    inset 0 1px 0 var(--glass-inner-highlight);
+}
+
 .thumb {
   width: 44px;
+  height: 100%;
+  min-height: 0;
   flex: none;
 }
 
 .thumb > div {
   border-radius: 7px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
 .info {
