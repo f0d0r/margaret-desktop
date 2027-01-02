@@ -185,7 +185,7 @@ func seedBook(t *testing.T, conn *sql.DB, libraryPath string, folderAuthorID int
 func TestListBooksNoLibraryReturnsError(t *testing.T) {
 	setupIsolatedConfig(t)
 
-	if _, err := NewManager().ListBooks(database.PageParams{}); !errors.Is(err, ErrNoLibrary) {
+	if _, err := NewManager().ListBooks(LibraryPageParams{}); !errors.Is(err, ErrNoLibrary) {
 		t.Fatalf("ListBooks error = %v, want ErrNoLibrary", err)
 	}
 }
@@ -200,7 +200,7 @@ func TestListBooksEmptyLibrary(t *testing.T) {
 	}
 	defer func() { _ = manager.Disconnect() }()
 
-	page, err := manager.ListBooks(database.PageParams{})
+	page, err := manager.ListBooks(LibraryPageParams{})
 	if err != nil {
 		t.Fatalf("ListBooks: %v", err)
 	}
@@ -248,7 +248,7 @@ func TestListBooksPaginationMappingAndCoverURL(t *testing.T) {
 	})
 
 	// First page: newest two, total counts all books.
-	first, err := manager.ListBooks(database.PageParams{Limit: 2, Offset: 0})
+	first, err := manager.ListBooks(LibraryPageParams{PageParams: database.PageParams{Limit: 2, Offset: 0}})
 	if err != nil {
 		t.Fatalf("ListBooks page 1: %v", err)
 	}
@@ -285,7 +285,7 @@ func TestListBooksPaginationMappingAndCoverURL(t *testing.T) {
 	}
 
 	// Second page: oldest book, no overlap with page 1.
-	second, err := manager.ListBooks(database.PageParams{Limit: 2, Offset: 2})
+	second, err := manager.ListBooks(LibraryPageParams{PageParams: database.PageParams{Limit: 2, Offset: 2}})
 	if err != nil {
 		t.Fatalf("ListBooks page 2: %v", err)
 	}
@@ -294,7 +294,7 @@ func TestListBooksPaginationMappingAndCoverURL(t *testing.T) {
 	}
 
 	// Zero limit falls back to the default page size.
-	all, err := manager.ListBooks(database.PageParams{})
+	all, err := manager.ListBooks(LibraryPageParams{})
 	if err != nil {
 		t.Fatalf("ListBooks defaults: %v", err)
 	}
@@ -522,7 +522,7 @@ func TestListBooksFilterAndSort(t *testing.T) {
 		authors: []string{"Isaac Asimov"},
 	})
 
-	assertTitles := func(params database.PageParams, want []string, wantTotal int64) {
+	assertTitles := func(params LibraryPageParams, want []string, wantTotal int64) {
 		t.Helper()
 		page, err := manager.ListBooks(params)
 		if err != nil {
@@ -541,29 +541,29 @@ func TestListBooksFilterAndSort(t *testing.T) {
 	}
 
 	// Filter by title substring (case-insensitive, trimmed), recent order.
-	assertTitles(database.PageParams{Query: "  DUNE "},
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Query: "  DUNE "}},
 		[]string{"Dune", "Dune Messiah", "Children of Dune"}, 3)
 	// Filter by co-author name (not the folder author).
-	assertTitles(database.PageParams{Query: "brian"}, []string{"Dune"}, 1)
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Query: "brian"}}, []string{"Dune"}, 1)
 	// Filter by author name, uppercase query.
-	assertTitles(database.PageParams{Query: "ASIMOV"}, []string{"Foundation"}, 1)
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Query: "ASIMOV"}}, []string{"Foundation"}, 1)
 	// "%" is a literal character in substring search, not a wildcard.
-	assertTitles(database.PageParams{Query: "%"}, nil, 0)
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Query: "%"}}, nil, 0)
 
 	// Sorting.
-	assertTitles(database.PageParams{Sort: "title"},
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Sort: "title"}},
 		[]string{"Children of Dune", "Dune", "Dune Messiah", "Foundation"}, 4)
-	assertTitles(database.PageParams{Sort: "author"},
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Sort: "author"}},
 		[]string{"Dune", "Dune Messiah", "Children of Dune", "Foundation"}, 4)
-	assertTitles(database.PageParams{Sort: "rating"},
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Sort: "rating"}},
 		[]string{"Children of Dune", "Dune", "Foundation", "Dune Messiah"}, 4)
 	// Unknown sort falls back to recent.
-	assertTitles(database.PageParams{Sort: "bogus"},
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Sort: "bogus"}},
 		[]string{"Foundation", "Dune", "Dune Messiah", "Children of Dune"}, 4)
 
 	// Pagination within a filtered, sorted set.
-	assertTitles(database.PageParams{Query: "dune", Sort: "title", Limit: 2, Offset: 0},
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Query: "dune", Sort: "title", Limit: 2, Offset: 0}},
 		[]string{"Children of Dune", "Dune"}, 3)
-	assertTitles(database.PageParams{Query: "dune", Sort: "title", Limit: 2, Offset: 2},
+	assertTitles(LibraryPageParams{PageParams: database.PageParams{Query: "dune", Sort: "title", Limit: 2, Offset: 2}},
 		[]string{"Dune Messiah"}, 3)
 }

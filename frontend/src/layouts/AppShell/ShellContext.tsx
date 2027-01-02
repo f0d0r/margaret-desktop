@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { PrimaryNavScreen } from "../../components/PrimaryNav";
+import type { BookSort } from "../../components/LibraryToolbar";
 import type { ViewMode } from "../../components/TitleBar";
 
 export interface ShellState {
@@ -18,6 +19,12 @@ export interface ShellState {
    */
   detailsOpen: boolean;
   setDetailsOpen: (open: boolean) => void;
+  /** Selected shelf filter for the Library screen; 0 means All Books. */
+  shelfId: number;
+  setShelfId: (shelfId: number) => void;
+  /** Selected book sort for the Library screen. */
+  sort: BookSort;
+  setSort: (sort: BookSort) => void;
 }
 
 export const ShellContext = createContext<ShellState | null>(null);

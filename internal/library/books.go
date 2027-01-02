@@ -27,10 +27,11 @@ var ErrCoverNotFound = errors.New("cover not found")
 var ErrBookNotFound = errors.New("book not found")
 
 // ListBooks returns one page of books in the open library, filtered by
-// params.Query (case-insensitive substring match on title or any author name)
-// and ordered by params.Sort (recent | title | author | rating; unknown values
-// fall back to recent). Total counts the filtered set.
-func (m *Manager) ListBooks(params database.PageParams) (database.Page[BookListItem], error) {
+// params.Query (case-insensitive substring match on title or any author name),
+// optionally restricted to params.ShelfID (0 means all books), and ordered by
+// params.Sort (recent | title | author | rating; unknown values fall back to
+// recent). Total counts the filtered set.
+func (m *Manager) ListBooks(params LibraryPageParams) (database.Page[BookListItem], error) {
 	params = normalizePageParams(params)
 
 	sess, err := m.currentSession()
@@ -56,7 +57,8 @@ func (m *Manager) ListBooks(params database.PageParams) (database.Page[BookListI
 	}
 
 	rows, err := sess.queries.ListBooks(ctx, db.ListBooksParams{
-		Term: params.Query, SortKey: params.Sort, Offset: int64(params.Offset), Limit: int64(params.Limit),
+		Term: params.Query, ShelfID: params.ShelfID, SortKey: params.Sort,
+		Offset: int64(params.Offset), Limit: int64(params.Limit),
 	})
 	if err != nil {
 		return database.Page[BookListItem]{}, fmt.Errorf("list books: %w", err)
@@ -65,7 +67,9 @@ func (m *Manager) ListBooks(params database.PageParams) (database.Page[BookListI
 		appendRow(row.ID, row.Title, row.Authors, row.Bookmarked, row.Rating, row.AuthorDir, row.BookDir)
 	}
 
-	total, err := sess.queries.CountBooks(ctx, params.Query)
+	total, err := sess.queries.CountBooks(ctx, db.CountBooksParams{
+		Term: params.Query, ShelfID: params.ShelfID,
+	})
 	if err != nil {
 		return database.Page[BookListItem]{}, fmt.Errorf("count books: %w", err)
 	}
@@ -191,7 +195,7 @@ func (m *Manager) CoverFile(bookID int64) (string, os.FileInfo, error) {
 	return path, info, nil
 }
 
-func normalizePageParams(params database.PageParams) database.PageParams {
+func normalizePageParams(params LibraryPageParams) LibraryPageParams {
 	params.Query = strings.TrimSpace(params.Query)
 	switch params.Sort {
 	case "recent", "title", "author", "rating":
@@ -207,6 +211,9 @@ func normalizePageParams(params database.PageParams) database.PageParams {
 	}
 	if params.Offset < 0 {
 		params.Offset = 0
+	}
+	if params.ShelfID < 0 {
+		params.ShelfID = 0
 	}
 	return params
 }

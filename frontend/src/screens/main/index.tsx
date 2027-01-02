@@ -1,5 +1,6 @@
 import { useState, type ComponentType } from "react";
 import type { PrimaryNavScreen } from "../../components/PrimaryNav";
+import type { BookSort } from "../../components/LibraryToolbar";
 import type { ViewMode } from "../../components/TitleBar";
 import { AppShell } from "../../layouts/AppShell";
 import { ShellContext } from "../../layouts/AppShell/ShellContext";
@@ -21,6 +22,8 @@ export default function MainScreen() {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [navOpen, setNavOpen] = useState(true);
   const [detailsOpen, setDetailsOpen] = useState(true);
+  const [shelfId, setShelfId] = useState(0);
+  const [sort, setSort] = useState<BookSort>("recent");
 
   const Center = SCREENS[screen];
 
@@ -37,6 +40,10 @@ export default function MainScreen() {
         setNavOpen,
         detailsOpen,
         setDetailsOpen,
+        shelfId,
+        setShelfId,
+        sort,
+        setSort,
       }}
     >
       <AppShell>

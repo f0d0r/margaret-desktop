@@ -1,11 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { ShelfService } from "../../../bindings/github.com/f0d0r/margaret-desktop/services";
+import type { Shelf } from "../../../bindings/github.com/f0d0r/margaret-desktop/internal/shelf/models";
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
 import { Button } from "../Button";
 import { ButtonGroup } from "../ButtonGroup";
 import { Icon } from "../Icon";
+import NewShelfDialog from "../NewShelfDialog";
 import type { ViewMode } from "../TitleBar";
 import styles from "./LibraryToolbar.module.css";
+import DropDownMenu from "../DropDownMenu";
+import DropDownMenuItem from "../DropDownMenu/DropDownMenuItem";
+import DropDownMenuSeparator from "../DropDownMenu/DropDownMenuSeparator";
+import DropDownMenuLabel from "../DropDownMenu/DropDownMenuLabel";
 
 export type BookSort = "recent" | "title" | "author" | "rating";
 
@@ -14,13 +21,25 @@ export interface LibraryToolbarProps {
   onViewModeChange: (mode: ViewMode) => void;
   sort: BookSort;
   onSortChange: (sort: BookSort) => void;
+  selectedShelfId: number;
+  onShelfChange: (shelfId: number) => void;
 }
 
-export function LibraryToolbar({ viewMode, onViewModeChange, sort, onSortChange }: LibraryToolbarProps) {
+export function LibraryToolbar({
+  viewMode,
+  onViewModeChange,
+  sort,
+  onSortChange,
+  selectedShelfId,
+  onShelfChange,
+}: LibraryToolbarProps) {
   useLanguage();
-  const [sortOpen, setSortOpen] = useState(false);
-  const sortWrapRef = useRef<HTMLDivElement>(null);
-  const sortTriggerRef = useRef<HTMLButtonElement>(null);
+  const [shelves, setShelves] = useState<Shelf[]>([]);
+  const [shelvesReloadToken, setShelvesReloadToken] = useState(0);
+  const [newShelfOpen, setNewShelfOpen] = useState(false);
+
+  const selectedShelf = shelves.find((shelf) => shelf.id === selectedShelfId);
+  const shelfLabel = selectedShelfId === 0 ? m.shelfAllBooks() : selectedShelf?.name ?? m.shelfAllBooks();
 
   const sortOptions: { value: BookSort; label: string }[] = [
     { value: "recent", label: m.sortRecentlyAdded() },
@@ -31,32 +50,100 @@ export function LibraryToolbar({ viewMode, onViewModeChange, sort, onSortChange 
   const sortLabel = sortOptions.find((option) => option.value === sort)?.label ?? m.sortRecentlyAdded();
 
   useEffect(() => {
-    if (!sortOpen) return;
-    function onPointerDown(event: MouseEvent) {
-      if (sortWrapRef.current && !sortWrapRef.current.contains(event.target as Node)) {
-        setSortOpen(false);
-      }
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setSortOpen(false);
-        sortTriggerRef.current?.focus();
-      }
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    let cancelled = false;
+    ShelfService.ListShelves()
+      .then((items) => {
+        if (!cancelled) setShelves(items ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setShelves([]);
+      });
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      cancelled = true;
     };
-  }, [sortOpen]);
+  }, [shelvesReloadToken]);
+
+  function handleShelfCreated(shelf: Shelf) {
+    setNewShelfOpen(false);
+    setShelvesReloadToken((token) => token + 1);
+    onShelfChange(shelf.id);
+  }
 
   return (
-    <header className={styles.toolbar}>
-      <button type="button" className={styles.shelf} aria-haspopup="menu" aria-expanded={false}>
-        <span>{m.shelfAllBooks()}</span>
-        <Icon name="ChevronDown" size={17} className={styles.chevron} />
-      </button>
+    <>
+      <header className={styles.toolbar}>
+      <DropDownMenu
+        trigger={
+          <>
+            {selectedShelf && (
+              <Icon
+                name={selectedShelf.kind === "smart" ? "Filter" : "Folder"}
+                size="1em"
+                title={
+                  selectedShelf.kind === "smart"
+                    ? m.shelfKindSmart()
+                    : m.shelfKindManual()
+                }
+                className={styles.shelfKindIcon}
+              />
+            )}
+            <span>{shelfLabel}</span>
+            <Icon name="ChevronDown" size={17} className={styles.chevron} />
+          </>
+        }
+        triggerClassName={styles.shelf}
+        menuLabel={m.shelfMenuLabel()}
+        align="start"
+        menuClassName={styles.shelfMenu}
+      >
+        {(close) => (
+          <>
+            <DropDownMenuItem
+              role="menuitemradio"
+              selected={selectedShelfId === 0}
+              onClick={() => {
+                onShelfChange(0);
+                close();
+              }}
+            >
+              {m.shelfAllBooks()}
+            </DropDownMenuItem>
+            <DropDownMenuSeparator />
+            <DropDownMenuLabel>{m.shelfMenuLabel()}</DropDownMenuLabel>
+            {shelves.map((shelf) => {
+              const kindLabel =
+                shelf.kind === "smart" ? m.shelfKindSmart() : m.shelfKindManual();
+              return (
+                <DropDownMenuItem
+                  key={shelf.id}
+                  icon={shelf.kind === "smart" ? "Filter" : "Folder"}
+                  title={kindLabel}
+                  aria-label={`${shelf.name} — ${kindLabel}`}
+                  role="menuitemradio"
+                  selected={selectedShelfId === shelf.id}
+                  onClick={() => {
+                    onShelfChange(shelf.id);
+                    close();
+                  }}
+                >
+                  {shelf.name}
+                </DropDownMenuItem>
+              );
+            })}
+            <DropDownMenuSeparator />
+            <DropDownMenuItem
+              icon="Plus"
+              onClick={() => {
+                close();
+                setNewShelfOpen(true);
+              }}
+            >
+              {m.shelfAddNew()}
+            </DropDownMenuItem>
+            <DropDownMenuItem icon="Settings">{m.shelfManage()}</DropDownMenuItem>
+          </>
+        )}
+      </DropDownMenu>
 
       <div className={styles.actions}>
         <button type="button" className={styles.addBooks}>
@@ -64,44 +151,37 @@ export function LibraryToolbar({ viewMode, onViewModeChange, sort, onSortChange 
           <span>{m.addBooks()}</span>
         </button>
 
-        <div ref={sortWrapRef} className={styles.dropdownWrap}>
-          <button
-            ref={sortTriggerRef}
-            type="button"
-            className={styles.sort}
-            aria-haspopup="menu"
-            aria-expanded={sortOpen}
-            onClick={() => setSortOpen((open) => !open)}
-          >
-            <span className={styles.sortPrefix}>{m.sortBy()}</span>
-            <span className={styles.sortValue}>{sortLabel}</span>
-            <Icon name="ChevronDown" size={14} className={styles.chevron} />
-          </button>
-
-          {sortOpen && (
-            <div className={styles.popoverMenu} role="menu" aria-label={m.sortBy()}>
-              {sortOptions.map((option) => {
-                const selected = option.value === sort;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={selected}
-                    className={`${styles.popoverItem} ${selected ? styles.isSelected : ""}`}
-                    onClick={() => {
-                      onSortChange(option.value);
-                      setSortOpen(false);
-                      sortTriggerRef.current?.focus();
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <DropDownMenu
+          trigger={
+            <>
+              <span className={styles.sortPrefix}>{m.sortBy()}</span>
+              <span className={styles.sortValue}>{sortLabel}</span>
+              <Icon name="ChevronDown" size={14} className={styles.chevron} />
+            </>
+          }
+          triggerClassName={styles.sort}
+          menuLabel={m.sortBy()}
+          align="end"
+        >
+          {(close) =>
+            sortOptions.map((option) => {
+              const selected = option.value === sort;
+              return (
+                <DropDownMenuItem
+                  key={option.value}
+                  role="menuitemradio"
+                  selected={selected}
+                  onClick={() => {
+                    onSortChange(option.value);
+                    close();
+                  }}
+                >
+                  {option.label}
+                </DropDownMenuItem>
+              );
+            })
+          }
+        </DropDownMenu>
 
         <ButtonGroup label={m.viewModeLabel()} variant="segmented">
           <Button
@@ -122,6 +202,14 @@ export function LibraryToolbar({ viewMode, onViewModeChange, sort, onSortChange 
           />
         </ButtonGroup>
       </div>
-    </header>
+      </header>
+      {newShelfOpen && (
+        <NewShelfDialog
+          existingShelves={shelves}
+          onClose={() => setNewShelfOpen(false)}
+          onCreated={handleShelfCreated}
+        />
+      )}
+    </>
   );
 }

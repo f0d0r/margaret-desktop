@@ -12,6 +12,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/f0d0r/margaret-desktop/internal/library"
+	"github.com/f0d0r/margaret-desktop/internal/shelf"
 	"github.com/f0d0r/margaret-desktop/services"
 )
 
@@ -66,6 +67,7 @@ func (h *coverHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func main() {
 	manager := library.NewManager()
+	shelfManager := shelf.NewManager(manager)
 	defer func() { _ = manager.Disconnect() }()
 
 	open, bootstrapCode := manager.Bootstrap()
@@ -85,6 +87,7 @@ func main() {
 			application.NewService(services.NewConfigService()),
 			application.NewService(services.NewDialogService()),
 			application.NewService(services.NewLibraryService(manager)),
+			application.NewService(services.NewShelfService(shelfManager)),
 		},
 		Assets: application.AssetOptions{
 			Handler: &coverHandler{

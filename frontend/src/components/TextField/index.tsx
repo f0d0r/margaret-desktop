@@ -1,5 +1,6 @@
 import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
+import ErrorMessage from "../ErrorMessage";
 import { Icon } from "../Icon";
 import type { IconName } from "../Icon";
 import styles from "./TextField.module.css";
@@ -45,13 +46,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         </label>
         {action ? <div className={styles.action}>{action}</div> : null}
       </div>
-      {error ? (
-        <p id={errorId} className={styles.error} role="alert">
-          {error}
-        </p>
-      ) : reserveErrorSpace ? (
-        <p className={styles.error} aria-hidden="true" />
-      ) : null}
+      <ErrorMessage id={errorId} message={error} reserveSpace={reserveErrorSpace} />
     </div>
   );
 });
