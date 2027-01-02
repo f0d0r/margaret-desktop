@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { ShelfService } from "../../../bindings/github.com/f0d0r/margaret-desktop/services";
-import type { Shelf, ShelfRule } from "../../../bindings/github.com/f0d0r/margaret-desktop/internal/shelf/models";
+import type { Shelf, ShelfDetails, ShelfRule } from "../../../bindings/github.com/f0d0r/margaret-desktop/internal/shelf/models";
 import { m } from "../../paraglide/messages";
 import { useLanguage } from "../../i18n/useLanguage";
 import { Button } from "../Button";
@@ -13,7 +13,7 @@ import DialogHeader from "../Dialog/DialogHeader";
 import ErrorMessage from "../ErrorMessage";
 import { Icon } from "../Icon";
 import { TextField } from "../TextField";
-import styles from "./NewShelfDialog.module.css";
+import styles from "./ShelfFormDialog.module.css";
 
 type ShelfKind = "manual" | "smart";
 
@@ -36,10 +36,11 @@ interface RuleFieldDef {
   defaultValue?: string;
 }
 
-export interface NewShelfDialogProps {
+interface ShelfFormDialogProps {
   existingShelves: Shelf[];
+  shelf?: ShelfDetails | null;
   onClose: () => void;
-  onCreated: (shelf: Shelf) => void;
+  onSaved: (shelf: Shelf) => void;
 }
 
 function errorMessageOf(error: unknown): string {
@@ -52,14 +53,20 @@ function errorMessageOf(error: unknown): string {
   return String(error);
 }
 
-export default function NewShelfDialog({ existingShelves, onClose, onCreated }: NewShelfDialogProps) {
+export default function ShelfFormDialog({
+  existingShelves,
+  shelf = null,
+  onClose,
+  onSaved,
+}: ShelfFormDialogProps) {
   useLanguage();
+  const isEdit = Boolean(shelf);
   const titleId = useId();
   const nameId = useId();
   const kindId = useId();
 
-  const [name, setName] = useState("");
-  const [kind, setKind] = useState<ShelfKind>("manual");
+  const [name, setName] = useState(shelf?.name ?? "");
+  const [kind, setKind] = useState<ShelfKind>(shelf?.kind === "smart" ? "smart" : "manual");
   const [nameTouched, setNameTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverNameError, setServerNameError] = useState<string | null>(null);
@@ -171,17 +178,24 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
     };
   }
 
-  const [rules, setRules] = useState<ShelfRule[]>(() => [
-    {
-      field: "status",
-      operator: "is",
-      value: "in-progress",
-    },
-  ]);
+  const [rules, setRules] = useState<ShelfRule[]>(() => {
+    if (shelf?.kind === "smart" && shelf.rules && shelf.rules.length > 0) {
+      return shelf.rules.map((rule) => ({ ...rule }));
+    }
+    return [
+      {
+        field: "status",
+        operator: "is",
+        value: "in-progress",
+      },
+    ];
+  });
 
   const trimmedName = name.trim();
   const duplicate = existingShelves.some(
-    (shelf) => shelf.name.trim().toLowerCase() === trimmedName.toLowerCase(),
+    (existing) =>
+      existing.id !== shelf?.id &&
+      existing.name.trim().toLowerCase() === trimmedName.toLowerCase(),
   );
   const localNameError = !trimmedName
     ? nameTouched
@@ -257,12 +271,21 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
     setFormError(null);
 
     try {
-      const created = await ShelfService.CreateShelf({
-        name: trimmedName,
-        kind,
-        rules: isSmart ? rules.map((rule) => ({ ...rule, value: rule.value.trim() })) : [],
-      });
-      onCreated(created);
+      const payloadRules = isSmart
+        ? rules.map((rule) => ({ ...rule, value: rule.value.trim() }))
+        : [];
+      const saved = shelf
+        ? await ShelfService.UpdateShelf({
+            id: shelf.id,
+            name: trimmedName,
+            rules: payloadRules,
+          })
+        : await ShelfService.CreateShelf({
+            name: trimmedName,
+            kind,
+            rules: payloadRules,
+          });
+      onSaved(saved);
     } catch (error) {
       const message = errorMessageOf(error).toLowerCase();
       if (message.includes("already exists")) {
@@ -271,12 +294,14 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
         setServerNameError(m.shelfNameRequired());
       } else if (message.includes("name is too long")) {
         setServerNameError(m.shelfNameTooLong());
+      } else if (message.includes("built-in")) {
+        setFormError(m.shelfBuiltInError());
       } else if (message.includes("requires at least one rule")) {
         setRuleError(m.shelfRulesRequired());
       } else if (message.includes("rule")) {
         setRuleError(m.shelfRuleInvalid());
       } else {
-        setFormError(m.shelfCreateError());
+        setFormError(isEdit ? m.shelfUpdateError() : m.shelfCreateError());
       }
     } finally {
       setSubmitting(false);
@@ -287,7 +312,7 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
     <Dialog open onClose={onClose} labelledBy={titleId} onSubmit={handleSubmit}>
       <DialogHeader
         titleId={titleId}
-        title={m.shelfNewTitle()}
+        title={isEdit ? m.shelfEditTitle() : m.shelfNewTitle()}
         onClose={onClose}
         closeLabel={m.close()}
       />
@@ -318,13 +343,16 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
           </span>
           <div className={styles.typeOptions} role="radiogroup" aria-labelledby={kindId}>
             <label
-              className={`${styles.typeOption} ${kind === "manual" ? styles.typeOptionSelected : ""}`}
+              className={`${styles.typeOption} ${
+                kind === "manual" ? styles.typeOptionSelected : ""
+              } ${isEdit ? styles.typeOptionDisabled : ""}`}
             >
               <input
                 type="radio"
                 name={kindId}
                 value="manual"
                 checked={kind === "manual"}
+                disabled={isEdit}
                 onChange={() => handleKindChange("manual")}
                 className={styles.typeRadio}
               />
@@ -332,13 +360,16 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
               <span>{m.shelfTypeManual()}</span>
             </label>
             <label
-              className={`${styles.typeOption} ${kind === "smart" ? styles.typeOptionSelected : ""}`}
+              className={`${styles.typeOption} ${
+                kind === "smart" ? styles.typeOptionSelected : ""
+              } ${isEdit ? styles.typeOptionDisabled : ""}`}
             >
               <input
                 type="radio"
                 name={kindId}
                 value="smart"
                 checked={kind === "smart"}
+                disabled={isEdit}
                 onChange={() => handleKindChange("smart")}
                 className={styles.typeRadio}
               />
@@ -347,7 +378,11 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
             </label>
           </div>
           <p className={styles.help}>
-            {isSmart ? m.shelfTypeSmartHelp() : m.shelfTypeManualHelp()}
+            {isEdit
+              ? m.shelfTypeLockedHelp()
+              : isSmart
+                ? m.shelfTypeSmartHelp()
+                : m.shelfTypeManualHelp()}
           </p>
         </div>
 
@@ -396,15 +431,13 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
                         options={def.options ?? []}
                       />
                     ) : (
-                      <input
-                        type="text"
+                      <TextField
+                        size="sm"
                         className={styles.ruleInput}
                         aria-label={m.shelfRuleValueLabel()}
                         placeholder={m.shelfRuleValuePlaceholder()}
                         value={rule.value}
-                        onChange={(event) =>
-                          handleRuleValueChange(index, event.target.value)
-                        }
+                        onChange={(value) => handleRuleValueChange(index, value)}
                       />
                     )}
 
@@ -437,7 +470,7 @@ export default function NewShelfDialog({ existingShelves, onClose, onCreated }: 
           {m.shelfCancel()}
         </Button>
         <Button type="submit" tone="primary" disabled={!canSubmit}>
-          {m.shelfCreate()}
+          {isEdit ? m.shelfSaveChanges() : m.shelfCreate()}
         </Button>
       </DialogFooter>
     </Dialog>

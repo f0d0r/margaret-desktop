@@ -13,19 +13,22 @@ export interface TextFieldProps
   invalid?: boolean;
   error?: string;
   reserveErrorSpace?: boolean;
+  size?: "md" | "sm";
   action?: ReactNode;
   className?: string;
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { value, onChange, icon, invalid = false, error, reserveErrorSpace = false, action, className, id, ...rest },
+  { value, onChange, icon, invalid = false, error, reserveErrorSpace = false, size = "md", action, className, id, ...rest },
   ref,
 ) {
   const errorId = useId();
   const isInvalid = invalid || Boolean(error);
   const describedBy =
     [rest["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
-  const rootClasses = [styles.root, className].filter(Boolean).join(" ");
+  const rootClasses = [styles.root, size === "sm" && styles.sm, className]
+    .filter(Boolean)
+    .join(" ");
   const fieldClasses = [styles.field, isInvalid && styles.invalid].filter(Boolean).join(" ");
 
   return (

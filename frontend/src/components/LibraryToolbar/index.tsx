@@ -6,7 +6,8 @@ import { useLanguage } from "../../i18n/useLanguage";
 import { Button } from "../Button";
 import { ButtonGroup } from "../ButtonGroup";
 import { Icon } from "../Icon";
-import NewShelfDialog from "../NewShelfDialog";
+import ManageShelvesDialog from "../ShelfDialog";
+import ShelfFormDialog from "../ShelfDialog/ShelfFormDialog";
 import type { ViewMode } from "../TitleBar";
 import styles from "./LibraryToolbar.module.css";
 import DropDownMenu from "../DropDownMenu";
@@ -37,6 +38,7 @@ export function LibraryToolbar({
   const [shelves, setShelves] = useState<Shelf[]>([]);
   const [shelvesReloadToken, setShelvesReloadToken] = useState(0);
   const [newShelfOpen, setNewShelfOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
 
   const selectedShelf = shelves.find((shelf) => shelf.id === selectedShelfId);
   const shelfLabel = selectedShelfId === 0 ? m.shelfAllBooks() : selectedShelf?.name ?? m.shelfAllBooks();
@@ -63,7 +65,7 @@ export function LibraryToolbar({
     };
   }, [shelvesReloadToken]);
 
-  function handleShelfCreated(shelf: Shelf) {
+  function handleShelfSaved(shelf: Shelf) {
     setNewShelfOpen(false);
     setShelvesReloadToken((token) => token + 1);
     onShelfChange(shelf.id);
@@ -140,7 +142,15 @@ export function LibraryToolbar({
             >
               {m.shelfAddNew()}
             </DropDownMenuItem>
-            <DropDownMenuItem icon="Settings">{m.shelfManage()}</DropDownMenuItem>
+            <DropDownMenuItem
+              icon="Settings"
+              onClick={() => {
+                close();
+                setManageOpen(true);
+              }}
+            >
+              {m.shelfManage()}
+            </DropDownMenuItem>
           </>
         )}
       </DropDownMenu>
@@ -204,10 +214,19 @@ export function LibraryToolbar({
       </div>
       </header>
       {newShelfOpen && (
-        <NewShelfDialog
+        <ShelfFormDialog
           existingShelves={shelves}
           onClose={() => setNewShelfOpen(false)}
-          onCreated={handleShelfCreated}
+          onSaved={handleShelfSaved}
+        />
+      )}
+      {manageOpen && (
+        <ManageShelvesDialog
+          shelves={shelves}
+          selectedShelfId={selectedShelfId}
+          onClose={() => setManageOpen(false)}
+          onReloadShelves={() => setShelvesReloadToken((token) => token + 1)}
+          onShelfChange={onShelfChange}
         />
       )}
     </>

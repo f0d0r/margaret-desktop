@@ -1,10 +1,20 @@
 package shelf
 
 type Shelf struct {
-	ID      int64  `json:"id"`
-	Name    string `json:"name"`
-	Kind    string `json:"kind"`
-	BuiltIn bool   `json:"builtIn"`
+	ID        int64  `json:"id"`
+	Name      string `json:"name"`
+	Kind      string `json:"kind"`
+	BuiltIn   bool   `json:"builtIn"`
+	BookCount int64  `json:"bookCount"`
+}
+
+type ShelfDetails struct {
+	ID        int64       `json:"id"`
+	Name      string      `json:"name"`
+	Kind      string      `json:"kind"`
+	BuiltIn   bool        `json:"builtIn"`
+	BookCount int64       `json:"bookCount"`
+	Rules     []ShelfRule `json:"rules"`
 }
 
 type ShelfRule struct {
@@ -16,5 +26,11 @@ type ShelfRule struct {
 type CreateShelfInput struct {
 	Name  string      `json:"name"`
 	Kind  string      `json:"kind"`
+	Rules []ShelfRule `json:"rules"`
+}
+
+type UpdateShelfInput struct {
+	ID    int64       `json:"id"`
+	Name  string      `json:"name"`
 	Rules []ShelfRule `json:"rules"`
 }

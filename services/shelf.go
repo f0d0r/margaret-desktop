@@ -21,3 +21,18 @@ func (s *ShelfService) ListShelves() ([]shelf.Shelf, error) {
 func (s *ShelfService) CreateShelf(input shelf.CreateShelfInput) (shelf.Shelf, error) {
 	return s.manager.CreateShelf(input)
 }
+
+// GetShelf returns one shelf together with its rules.
+func (s *ShelfService) GetShelf(id int64) (shelf.ShelfDetails, error) {
+	return s.manager.GetShelf(id)
+}
+
+// UpdateShelf updates a shelf and replaces its rules.
+func (s *ShelfService) UpdateShelf(input shelf.UpdateShelfInput) (shelf.Shelf, error) {
+	return s.manager.UpdateShelf(input)
+}
+
+// DeleteShelves deletes the selected shelves.
+func (s *ShelfService) DeleteShelves(ids []int64) error {
+	return s.manager.DeleteShelves(ids)
+}
