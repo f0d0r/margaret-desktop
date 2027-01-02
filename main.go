@@ -101,7 +101,7 @@ func main() {
 		Title:            "Margaret",
 		Width:            1280,
 		Height:           800,
-		MinWidth:         800,
+		MinWidth:         1200,
 		MinHeight:        600,
 		BackgroundColour: application.NewRGB(18, 16, 26),
 		URL:              startURL,

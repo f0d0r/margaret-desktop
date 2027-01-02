@@ -3,7 +3,6 @@ import type { IconDefinition } from "./types";
 import { searchIcon } from "./Search";
 import { gridIcon } from "./Grid";
 import { listIcon } from "./List";
-import { panelRightIcon } from "./PanelRight";
 import { panelLeftIcon } from "./PanelLeft";
 import { plusIcon } from "./Plus";
 import { windowMinimizeIcon } from "./WindowMinimize";
@@ -20,10 +19,10 @@ import { arrowRightIcon } from "./ArrowRight";
 import { statsIcon } from "./Stats";
 import { settingsIcon } from "./Settings";
 import { chevronDownIcon } from "./ChevronDown";
+import { chevronRightIcon } from "./ChevronRight";
 import { filterIcon } from "./Filter";
 import { bookmarkIcon } from "./Bookmark";
 import { bookmarkSolidIcon } from "./BookmarkSolid";
-import { starIcon } from "./Star";
 import { moreIcon } from "./More";
 import { tagIcon } from "./Tag";
 import { globeIcon } from "./Globe";
@@ -36,13 +35,13 @@ import { paletteIcon } from "./Palette";
 import { copyIcon } from "./Copy";
 import { resetIcon } from "./Reset";
 import { closeIcon } from "./Close";
+import { downloadIcon } from "./Download";
 import { warningIcon } from "./Warning";
 
 const icons = {
   Search: searchIcon,
   Grid: gridIcon,
   List: listIcon,
-  PanelRight: panelRightIcon,
   PanelLeft: panelLeftIcon,
   Plus: plusIcon,
   WindowMinimize: windowMinimizeIcon,
@@ -59,10 +58,10 @@ const icons = {
   Stats: statsIcon,
   Settings: settingsIcon,
   ChevronDown: chevronDownIcon,
+  ChevronRight: chevronRightIcon,
   Filter: filterIcon,
   Bookmark: bookmarkIcon,
   BookmarkSolid: bookmarkSolidIcon,
-  Star: starIcon,
   More: moreIcon,
   Tag: tagIcon,
   Globe: globeIcon,
@@ -75,6 +74,7 @@ const icons = {
   Copy: copyIcon,
   Reset: resetIcon,
   Close: closeIcon,
+  Download: downloadIcon,
   Warning: warningIcon,
 } as const satisfies Record<string, IconDefinition>;
 

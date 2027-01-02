@@ -6,15 +6,23 @@ import styles from "./BookCard.module.css";
 
 export interface BookCardProps {
   book: BookListItem;
+  selected?: boolean;
+  onSelect?: () => void;
 }
 
-export function BookCard({ book }: BookCardProps) {
+export function BookCard({ book, selected = false, onSelect }: BookCardProps) {
+  const classes = [styles.card, selected ? styles.selected : ""].filter(Boolean).join(" ");
+
   return (
-    <article className={styles.card}>
-      <BookCover coverUrl={book.coverUrl} />
+    <article
+      className={classes}
+      onClick={onSelect}
+      data-selected={selected || undefined}
+    >
+      <BookCover coverUrl={book.coverUrl} className={styles.frame} />
       <div className={styles.info}>
         <h3 className={styles.title}>{book.title}</h3>
-        <p className={styles.author}>{book.authors}</p>
+        <p className={styles.author}>{(book.authors ?? []).join(", ")}</p>
         <div className={styles.footer}>
           <Rating value={book.rating} />
           <Icon

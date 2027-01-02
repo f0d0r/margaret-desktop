@@ -1,0 +1,187 @@
+/* Splitter handle (react-resizable-panels Separator): pill centred on
+   the panel boundary (the divider line cuts through the middle). The
+   library owns layout; this stylesheet only paints the handle. */
+
+.handle {
+  position: relative;
+  z-index: var(--z-inspector);
+  flex: none;
+  touch-action: none;
+  outline: none;
+  transition: none;
+  overflow: visible;
+  background: transparent;
+}
+
+.handle[data-edge="right"] {
+  width: 0;
+  cursor: col-resize;
+}
+
+.handle[data-edge="left"] {
+  width: 0;
+  cursor: col-resize;
+}
+
+.handle[data-edge="bottom"] {
+  height: 0;
+  cursor: row-resize;
+}
+
+.handle[data-edge="top"] {
+  height: 0;
+  cursor: row-resize;
+}
+
+/* Divider line down the strip centre (through the pill's middle). */
+.handle::before {
+  content: "";
+  position: absolute;
+  background: var(--panel-divider);
+  transition:
+    background var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease);
+  pointer-events: none;
+}
+
+.handle[data-edge="right"]::before,
+.handle[data-edge="left"]::before {
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.handle[data-edge="bottom"]::before,
+.handle[data-edge="top"]::before {
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.handle:hover::before,
+.handle:focus-visible::before,
+.handle[data-separator="active"]::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-glow-soft);
+}
+
+.pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 20px;
+  height: 52px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  transition:
+    background var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease);
+}
+
+.handle[data-edge="bottom"] .pill,
+.handle[data-edge="top"] .pill {
+  flex-direction: row;
+  width: 52px;
+  height: 20px;
+}
+
+.handle:hover .pill,
+.handle:focus-visible .pill,
+.handle[data-separator="active"] .pill {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  box-shadow: 0 0 14px var(--accent-glow-soft);
+}
+
+.chevron {
+  width: 15px;
+  height: 15px;
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+/* Chevron rotation points along the panel's open direction, rotated
+   180deg when collapsed. Right panel: open chevron points right. */
+.handle[data-edge="right"] .chevron {
+  transform: rotate(0deg);
+}
+.handle[data-edge="left"] .chevron {
+  transform: rotate(180deg);
+}
+.handle[data-edge="bottom"] .chevron {
+  transform: rotate(90deg);
+}
+.handle[data-edge="top"] .chevron {
+  transform: rotate(-90deg);
+}
+
+.handle[data-closed="true"] .chevron {
+  rotate: 180deg;
+}
+
+.grip {
+  display: flex;
+  gap: 3px;
+}
+
+.handle[data-edge="bottom"] .grip,
+.handle[data-edge="top"] .grip {
+  flex-direction: column;
+}
+
+.grip i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+/* Collapsed: pill sits flush against the edge like a tab (flat side to
+   the viewport edge, fully inside the reserved padding zone). */
+.handle[data-closed="true"][data-edge="right"] .pill {
+  border-radius: 999px 0 0 999px;
+}
+.handle[data-closed="true"][data-edge="left"] .pill {
+  border-radius: 0 999px 999px 0;
+}
+.handle[data-closed="true"][data-edge="bottom"] .pill {
+  border-radius: 999px 999px 0 0;
+}
+.handle[data-closed="true"][data-edge="top"] .pill {
+  border-radius: 0 0 999px 999px;
+}
+
+.handle[data-closed="true"] {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  width: 22px;
+}
+.handle[data-closed="true"] .pill {
+  border-radius: 999px 0 0 999px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}

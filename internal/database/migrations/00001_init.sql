@@ -127,16 +127,38 @@ CREATE TABLE book_languages (
 
 CREATE INDEX idx_book_languages_code ON book_languages(language_code);
 
+CREATE TABLE book_identifiers (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id    INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+    scheme     TEXT NOT NULL CHECK (length(trim(scheme)) > 0),
+    value      TEXT NOT NULL CHECK (length(trim(value)) > 0),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE (book_id, scheme, value)
+);
+CREATE INDEX idx_book_identifiers_book_id
+    ON book_identifiers(book_id);
+CREATE INDEX idx_book_identifiers_scheme_value
+    ON book_identifiers(scheme, value);
+
 -- +goose Down
-DROP INDEX idx_books_created_at_id;
+DROP INDEX IF EXISTS idx_book_identifiers_scheme_value;
+DROP INDEX IF EXISTS idx_book_identifiers_book_id;
+DROP TABLE IF EXISTS book_identifiers;
+DROP INDEX IF EXISTS idx_book_languages_code;
 DROP TABLE IF EXISTS book_languages;
+DROP INDEX IF EXISTS idx_book_tags_tag_id;
 DROP TABLE IF EXISTS book_tags;
-DROP TABLE IF EXISTS tags;
+DROP INDEX IF EXISTS idx_shelf_books_book_id;
 DROP TABLE IF EXISTS shelf_books;
 DROP TABLE IF EXISTS shelf_rules;
 DROP TABLE IF EXISTS shelves;
+DROP INDEX IF EXISTS idx_books_series_id;
+DROP INDEX IF EXISTS idx_books_publisher_id;
 DROP TABLE IF EXISTS book_files;
+DROP INDEX IF EXISTS idx_book_authors_author_id;
 DROP TABLE IF EXISTS book_authors;
+DROP INDEX IF EXISTS idx_books_created_at_id;
 DROP TABLE IF EXISTS books;
 DROP TABLE IF EXISTS series;
 DROP TABLE IF EXISTS publishers;

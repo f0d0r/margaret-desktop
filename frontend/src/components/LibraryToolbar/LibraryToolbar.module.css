@@ -12,6 +12,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: inherit;
   font-size: var(--text-2xl);
   font-weight: 600;
@@ -115,10 +117,12 @@
   align-items: center;
   gap: 8px;
   flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .addBooks,
 .sort {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;

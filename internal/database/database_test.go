@@ -38,12 +38,12 @@ func TestOpenAppliesMigrations(t *testing.T) {
 		WHERE type = 'table' AND name IN (
 			'authors', 'publishers', 'series', 'books', 'book_authors',
 			'book_files', 'shelves', 'shelf_rules', 'shelf_books',
-			'tags', 'book_tags', 'book_languages'
+			'tags', 'book_tags', 'book_languages', 'book_identifiers'
 		)`).Scan(&tableCount); err != nil {
 		t.Fatalf("count tables: %v", err)
 	}
-	if tableCount != 12 {
-		t.Fatalf("library tables = %d, want 12", tableCount)
+	if tableCount != 13 {
+		t.Fatalf("library tables = %d, want 13", tableCount)
 	}
 }
 

@@ -62,5 +62,18 @@
   "warningNewerSchemaTitle": "This library was created by a newer version of Margaret.",
   "warningNewerSchemaHint": "Update the app to open this library, or choose a different folder.",
   "warningOpenFailedTitle": "The library database could not be opened.",
-  "warningOpenFailedHint": "Check that the folder is accessible, or choose a different location."
+  "warningOpenFailedHint": "Check that the folder is accessible, or choose a different location.",
+  "booksNoSelectionTitle": "No book selected",
+  "booksNoSelectionHint": "Select a book from your library to view its details.",
+  "metaPublisher": "Publisher",
+  "metaSeries": "Series",
+  "metaLanguage": "Language",
+  "metaAdded": "Added",
+  "metaIdentifiers": "Identifiers",
+  "metaTags": "Tags",
+  "metaFormats": "Formats",
+  "moreActions": "More actions",
+  "detailsLoading": "Loading details…",
+  "detailsLoadError": "Could not load book details.",
+  "detailsRetry": "Retry"
 }

@@ -62,5 +62,18 @@
   "warningNewerSchemaTitle": "Ezt a könyvtárat a Margaret újabb verziója készítette.",
   "warningNewerSchemaHint": "Frissítsd az alkalmazást a megnyitáshoz, vagy válassz másik mappát.",
   "warningOpenFailedTitle": "A könyvtár adatbázisa nem nyitható meg.",
-  "warningOpenFailedHint": "Ellenőrizd, hogy a mappa elérhető-e, vagy válassz másik helyet."
+  "warningOpenFailedHint": "Ellenőrizd, hogy a mappa elérhető-e, vagy válassz másik helyet.",
+  "booksNoSelectionTitle": "Nincs könyv kiválasztva",
+  "booksNoSelectionHint": "Válasszon ki egy könyvet a könyvtárból a részleteinek megtekintéséhez.",
+  "metaPublisher": "Kiadó",
+  "metaSeries": "Sorozat",
+  "metaLanguage": "Nyelv",
+  "metaAdded": "Hozzáadva",
+  "metaIdentifiers": "Azonosítók",
+  "metaTags": "Címkék",
+  "metaFormats": "Formátumok",
+  "moreActions": "További műveletek",
+  "detailsLoading": "Részletek betöltése…",
+  "detailsLoadError": "Nem sikerült betölteni a könyv részleteit.",
+  "detailsRetry": "Újra"
 }

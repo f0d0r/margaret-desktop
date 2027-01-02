@@ -11,6 +11,11 @@ export interface ShellState {
   setViewMode: (mode: ViewMode) => void;
   navOpen: boolean;
   setNavOpen: (open: boolean) => void;
+  /**
+   * Whether the Library details panel is open. Owned by the shell (not
+   * the Library screen) so the splitter state survives screen switches,
+   * exactly like navOpen does.
+   */
   detailsOpen: boolean;
   setDetailsOpen: (open: boolean) => void;
 }

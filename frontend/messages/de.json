@@ -62,5 +62,18 @@
   "warningNewerSchemaTitle": "Diese Bibliothek wurde mit einer neueren Version von Margaret erstellt.",
   "warningNewerSchemaHint": "Aktualisiere die App, um diese Bibliothek zu öffnen, oder wähle einen anderen Ordner.",
   "warningOpenFailedTitle": "Die Bibliotheksdatenbank konnte nicht geöffnet werden.",
-  "warningOpenFailedHint": "Prüfe, ob der Ordner zugänglich ist, oder wähle einen anderen Speicherort."
+  "warningOpenFailedHint": "Prüfe, ob der Ordner zugänglich ist, oder wähle einen anderen Speicherort.",
+  "booksNoSelectionTitle": "Kein Buch ausgewählt",
+  "booksNoSelectionHint": "Wählen Sie ein Buch aus Ihrer Bibliothek aus, um Details anzuzeigen.",
+  "metaPublisher": "Verlag",
+  "metaSeries": "Serie",
+  "metaLanguage": "Sprache",
+  "metaAdded": "Hinzugefügt",
+  "metaIdentifiers": "Kennungen",
+  "metaTags": "Schlagwörter",
+  "metaFormats": "Formate",
+  "moreActions": "Weitere Aktionen",
+  "detailsLoading": "Details werden geladen…",
+  "detailsLoadError": "Buchdetails konnten nicht geladen werden.",
+  "detailsRetry": "Erneut"
 }

@@ -11,6 +11,7 @@ import (
 
 	"github.com/f0d0r/margaret-desktop/internal/database"
 	"github.com/f0d0r/margaret-desktop/internal/db"
+	"github.com/f0d0r/margaret-desktop/internal/mapper"
 )
 
 const (
@@ -21,6 +22,9 @@ const (
 // ErrCoverNotFound is returned by CoverFile when the book does not exist or
 // has no cover.jpg in the library folder.
 var ErrCoverNotFound = errors.New("cover not found")
+
+// ErrBookNotFound is returned by GetBookDetails when no book has the given ID.
+var ErrBookNotFound = errors.New("book not found")
 
 // ListBooks returns one page of books in the open library, filtered by
 // params.Query (case-insensitive substring match on title or any author name)
@@ -37,12 +41,16 @@ func (m *Manager) ListBooks(params database.PageParams) (database.Page[BookListI
 	ctx := context.Background()
 	items := make([]BookListItem, 0, params.Limit)
 	appendRow := func(id int64, title, authors string, bookmarked int64, rating sql.NullFloat64, authorDir, bookDir string) {
+		authorNames := []string{}
+		if authors != "" {
+			authorNames = strings.Split(authors, ", ")
+		}
 		items = append(items, BookListItem{
 			ID:         id,
 			Title:      title,
-			Authors:    authors,
+			Authors:    authorNames,
 			Bookmarked: bookmarked != 0,
-			Rating:     float64Ptr(rating),
+			Rating:     mapper.Float64(rating),
 			CoverURL:   coverURL(sess.root, id, authorDir, bookDir),
 		})
 	}
@@ -63,6 +71,90 @@ func (m *Manager) ListBooks(params database.PageParams) (database.Page[BookListI
 	}
 
 	return database.Page[BookListItem]{Items: items, Total: total}, nil
+}
+
+// GetBookDetails returns the full details of one book (inspector data plus
+// relational IDs for the future metadata editor). It returns ErrBookNotFound
+// when no book has the given ID.
+func (m *Manager) GetBookDetails(bookID int64) (BookDetails, error) {
+	sess, err := m.currentSession()
+	if err != nil {
+		return BookDetails{}, err
+	}
+
+	ctx := context.Background()
+	row, err := sess.queries.GetBookDetails(ctx, bookID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return BookDetails{}, ErrBookNotFound
+	}
+	if err != nil {
+		return BookDetails{}, fmt.Errorf("get book details: %w", err)
+	}
+
+	details := BookDetails{
+		ID:             row.ID,
+		Title:          row.Title,
+		Description:    mapper.String(row.Description),
+		SeriesPosition: mapper.String(row.SeriesPosition),
+		PublishedDate:  mapper.String(row.PublishedDate),
+		Rating:         mapper.Float64(row.Rating),
+		Bookmarked:     row.Bookmarked != 0,
+		CoverURL:       coverURL(sess.root, row.ID, row.AuthorDir, row.BookDir),
+		CreatedAt:      row.CreatedAt,
+		Publisher:      publisherRef(row.PublisherID, row.PublisherName),
+		Series:         seriesRef(row.SeriesID, row.SeriesName),
+	}
+
+	authorRows, err := sess.queries.ListBookAuthors(ctx, bookID)
+	if err != nil {
+		return BookDetails{}, fmt.Errorf("list book authors: %w", err)
+	}
+	details.Authors = make([]AuthorRef, 0, len(authorRows))
+	for _, authorRow := range authorRows {
+		details.Authors = append(details.Authors, AuthorRef{ID: authorRow.ID, Name: authorRow.Name})
+	}
+
+	tagRows, err := sess.queries.ListBookTags(ctx, bookID)
+	if err != nil {
+		return BookDetails{}, fmt.Errorf("list book tags: %w", err)
+	}
+	details.Tags = make([]TagRef, 0, len(tagRows))
+	for _, tagRow := range tagRows {
+		details.Tags = append(details.Tags, TagRef{ID: tagRow.ID, Name: tagRow.Name})
+	}
+
+	identifierRows, err := sess.queries.ListBookIdentifiers(ctx, bookID)
+	if err != nil {
+		return BookDetails{}, fmt.Errorf("list book identifiers: %w", err)
+	}
+	details.Identifiers = make([]BookIdentifierRef, 0, len(identifierRows))
+	for _, identifierRow := range identifierRows {
+		details.Identifiers = append(details.Identifiers, BookIdentifierRef{
+			ID: identifierRow.ID, Scheme: identifierRow.Scheme, Value: identifierRow.Value,
+		})
+	}
+
+	fileRows, err := sess.queries.ListBookFiles(ctx, bookID)
+	if err != nil {
+		return BookDetails{}, fmt.Errorf("list book files: %w", err)
+	}
+	details.Files = make([]BookFileRef, 0, len(fileRows))
+	for _, fileRow := range fileRows {
+		details.Files = append(details.Files, BookFileRef{
+			ID: fileRow.ID, Format: fileRow.Format, FileName: fileRow.FileName, Size: fileRow.Size,
+		})
+	}
+
+	languages, err := sess.queries.ListBookLanguages(ctx, bookID)
+	if err != nil {
+		return BookDetails{}, fmt.Errorf("list book languages: %w", err)
+	}
+	details.Languages = languages
+	if details.Languages == nil {
+		details.Languages = []string{}
+	}
+
+	return details, nil
 }
 
 // CoverFile resolves the cover.jpg path and file info for a book in the open
@@ -117,14 +209,6 @@ func normalizePageParams(params database.PageParams) database.PageParams {
 		params.Offset = 0
 	}
 	return params
-}
-
-func float64Ptr(v sql.NullFloat64) *float64 {
-	if !v.Valid {
-		return nil
-	}
-	f := v.Float64
-	return &f
 }
 
 // coverURL builds the frontend URL for a book's cover file, or nil when the

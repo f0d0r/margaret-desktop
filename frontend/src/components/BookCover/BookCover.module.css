@@ -4,6 +4,8 @@
   aspect-ratio: var(--cover-aspect);
   border-radius: var(--card-radius);
   overflow: hidden;
+  isolation: isolate;
+  contain: paint;
   background: #171422;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
@@ -11,9 +13,12 @@
 
 .bg {
   position: absolute;
-  inset: -24px;
-  width: calc(100% + 48px);
-  height: calc(100% + 48px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Same radius as the frame: the clipped layer's own rounded corners move
+     with it, so the corner never briefly shows an unclipped rectangle. */
+  border-radius: var(--card-radius);
   object-fit: cover;
   filter: blur(20px) saturate(1.25);
   opacity: 0.65;
@@ -24,9 +29,27 @@
   position: relative;
   z-index: 1;
   display: block;
-  width: 100%;
-  height: 100%;
+  margin: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  border-radius: calc(var(--card-radius) - 5px);
   object-fit: contain;
   object-position: center;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+
+/* Bare (list view): no frame, background, border or shadow; the image
+   fills the box edge to edge. */
+.bare {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.imgBare {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  object-fit: cover;
+  object-position: center;
 }
