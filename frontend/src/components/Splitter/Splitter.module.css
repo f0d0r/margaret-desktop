@@ -9,29 +9,27 @@
   touch-action: none;
   outline: none;
   transition: none;
+  overflow: visible;
+  background: transparent;
 }
 
-/* Right panel: 22px vertical strip on the boundary. */
 .handle[data-edge="right"] {
-  width: var(--splitter-width);
+  width: 0;
   cursor: col-resize;
 }
 
-/* Left panel: 22px vertical strip on the boundary. */
 .handle[data-edge="left"] {
-  width: var(--splitter-width);
+  width: 0;
   cursor: col-resize;
 }
 
-/* Bottom panel: 22px horizontal strip on the boundary. */
 .handle[data-edge="bottom"] {
-  height: var(--splitter-width);
+  height: 0;
   cursor: row-resize;
 }
 
-/* Top panel: 22px horizontal strip on the boundary. */
 .handle[data-edge="top"] {
-  height: var(--splitter-width);
+  height: 0;
   cursor: row-resize;
 }
 
@@ -168,6 +166,16 @@
 }
 .handle[data-closed="true"][data-edge="top"] .pill {
   border-radius: 0 0 999px 999px;
+}
+
+.handle[data-closed="true"] {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  width: 22px;
+}
+.handle[data-closed="true"] .pill {
+  border-radius: 999px 0 0 999px;
 }
 
 .srOnly {
