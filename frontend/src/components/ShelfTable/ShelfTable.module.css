@@ -1,0 +1,116 @@
+.wrap {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.table th {
+  padding: 9px 12px;
+  text-align: start;
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.035);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  color: var(--text-primary);
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.colCheck {
+  width: 40px;
+  text-align: center !important;
+}
+
+.colCheck input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.colCheck input:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.row {
+  transition: background 140ms ease;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.rowSelected {
+  background: var(--accent-soft);
+}
+
+.rowSelected:hover {
+  background: var(--accent-soft);
+}
+
+.rowBuiltIn {
+  cursor: default;
+}
+
+.rowBuiltIn:hover {
+  background: transparent;
+}
+
+.rowBuiltIn td {
+  color: var(--text-secondary);
+}
+
+.shelfName {
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding-inline: 8px;
+  border-radius: var(--pill-radius);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.badgeSmart {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.badgeBuiltin {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.empty {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 18px 12px !important;
+}

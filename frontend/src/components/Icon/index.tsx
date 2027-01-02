@@ -35,6 +35,8 @@ import { paletteIcon } from "./Palette";
 import { copyIcon } from "./Copy";
 import { resetIcon } from "./Reset";
 import { closeIcon } from "./Close";
+import { editIcon } from "./Edit";
+import { trashIcon } from "./Trash";
 import { downloadIcon } from "./Download";
 import { warningIcon } from "./Warning";
 
@@ -74,6 +76,8 @@ const icons = {
   Copy: copyIcon,
   Reset: resetIcon,
   Close: closeIcon,
+  Edit: editIcon,
+  Trash: trashIcon,
   Download: downloadIcon,
   Warning: warningIcon,
 } as const satisfies Record<string, IconDefinition>;

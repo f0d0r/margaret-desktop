@@ -2,6 +2,7 @@ package shelf
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"strconv"
@@ -27,6 +28,8 @@ var (
 	ErrKindInvalid   = errors.New("unsupported shelf kind")
 	ErrRulesRequired = errors.New("smart shelf requires at least one rule")
 	ErrRuleInvalid   = errors.New("invalid shelf rule")
+	ErrShelfNotFound = errors.New("shelf not found")
+	ErrShelfBuiltIn  = errors.New("built-in shelf cannot be modified")
 )
 
 // Manager loads shelves from the active library database.
@@ -54,13 +57,54 @@ func (m *Manager) ListShelves() ([]Shelf, error) {
 	shelves := make([]Shelf, 0, len(rows))
 	for _, row := range rows {
 		shelves = append(shelves, Shelf{
-			ID:      row.ID,
-			Name:    row.Name,
-			Kind:    row.Kind,
-			BuiltIn: row.BuiltIn != 0,
+			ID:        row.ID,
+			Name:      row.Name,
+			Kind:      row.Kind,
+			BuiltIn:   row.BuiltIn != 0,
+			BookCount: row.BookCount,
 		})
 	}
 	return shelves, nil
+}
+
+// GetShelf returns one shelf together with its rules.
+func (m *Manager) GetShelf(id int64) (ShelfDetails, error) {
+	_, queries, err := m.library.Session()
+	if err != nil {
+		return ShelfDetails{}, err
+	}
+
+	ctx := context.Background()
+	row, err := queries.GetShelfByID(ctx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ShelfDetails{}, ErrShelfNotFound
+	}
+	if err != nil {
+		return ShelfDetails{}, fmt.Errorf("get shelf: %w", err)
+	}
+
+	ruleRows, err := queries.ListShelfRules(ctx, id)
+	if err != nil {
+		return ShelfDetails{}, fmt.Errorf("list shelf rules: %w", err)
+	}
+
+	rules := make([]ShelfRule, 0, len(ruleRows))
+	for _, ruleRow := range ruleRows {
+		rules = append(rules, ShelfRule{
+			Field:    ruleRow.Field,
+			Operator: ruleRow.Operator,
+			Value:    ruleRow.Value,
+		})
+	}
+
+	return ShelfDetails{
+		ID:        row.ID,
+		Name:      row.Name,
+		Kind:      row.Kind,
+		BuiltIn:   row.BuiltIn != 0,
+		BookCount: row.BookCount,
+		Rules:     rules,
+	}, nil
 }
 
 // CreateShelf creates a manual or smart shelf together with its rules.
@@ -84,14 +128,8 @@ func (m *Manager) CreateShelf(input CreateShelfInput) (Shelf, error) {
 
 	txQueries := queries.WithTx(tx)
 
-	existing, err := txQueries.ListShelves(ctx)
-	if err != nil {
-		return Shelf{}, fmt.Errorf("check shelf name: %w", err)
-	}
-	for _, existingShelf := range existing {
-		if strings.EqualFold(strings.TrimSpace(existingShelf.Name), input.Name) {
-			return Shelf{}, ErrNameDuplicate
-		}
+	if err := ensureUniqueShelfName(ctx, txQueries, input.Name, 0); err != nil {
+		return Shelf{}, err
 	}
 
 	now := time.Now().UTC().Format(time.RFC3339)
@@ -122,43 +160,207 @@ func (m *Manager) CreateShelf(input CreateShelfInput) (Shelf, error) {
 	}
 
 	return Shelf{
-		ID:      created.ID,
-		Name:    created.Name,
-		Kind:    created.Kind,
-		BuiltIn: created.BuiltIn != 0,
+		ID:        created.ID,
+		Name:      created.Name,
+		Kind:      created.Kind,
+		BuiltIn:   created.BuiltIn != 0,
+		BookCount: 0,
 	}, nil
 }
 
-func normalizeCreateInput(input CreateShelfInput) (CreateShelfInput, error) {
-	input.Name = strings.TrimSpace(input.Name)
-	if input.Name == "" {
-		return CreateShelfInput{}, ErrNameRequired
-	}
-	if utf8.RuneCountInString(input.Name) > maxShelfNameLength {
-		return CreateShelfInput{}, ErrNameTooLong
+// UpdateShelf updates a shelf's name and replaces its rules.
+func (m *Manager) UpdateShelf(input UpdateShelfInput) (Shelf, error) {
+	conn, queries, err := m.library.Session()
+	if err != nil {
+		return Shelf{}, err
 	}
 
-	switch input.Kind {
+	name, err := normalizeName(input.Name)
+	if err != nil {
+		return Shelf{}, err
+	}
+
+	ctx := context.Background()
+	tx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return Shelf{}, fmt.Errorf("begin shelf transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	txQueries := queries.WithTx(tx)
+
+	existing, err := txQueries.GetShelfByID(ctx, input.ID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Shelf{}, ErrShelfNotFound
+	}
+	if err != nil {
+		return Shelf{}, fmt.Errorf("get shelf for update: %w", err)
+	}
+	if existing.BuiltIn != 0 {
+		return Shelf{}, ErrShelfBuiltIn
+	}
+
+	rules, err := normalizeRules(existing.Kind, input.Rules)
+	if err != nil {
+		return Shelf{}, err
+	}
+
+	if err := ensureUniqueShelfName(ctx, txQueries, name, input.ID); err != nil {
+		return Shelf{}, err
+	}
+
+	now := time.Now().UTC().Format(time.RFC3339)
+	if err := txQueries.UpdateShelf(ctx, db.UpdateShelfParams{
+		Name:      name,
+		UpdatedAt: now,
+		ID:        input.ID,
+	}); err != nil {
+		return Shelf{}, fmt.Errorf("update shelf: %w", err)
+	}
+
+	if err := txQueries.DeleteShelfRules(ctx, input.ID); err != nil {
+		return Shelf{}, fmt.Errorf("delete shelf rules: %w", err)
+	}
+	for position, rule := range rules {
+		if err := txQueries.AddShelfRule(ctx, db.AddShelfRuleParams{
+			ShelfID:  input.ID,
+			Position: int64(position),
+			Field:    rule.Field,
+			Operator: rule.Operator,
+			Value:    rule.Value,
+		}); err != nil {
+			return Shelf{}, fmt.Errorf("add shelf rule: %w", err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return Shelf{}, fmt.Errorf("commit shelf update: %w", err)
+	}
+
+	return Shelf{
+		ID:        existing.ID,
+		Name:      name,
+		Kind:      existing.Kind,
+		BuiltIn:   false,
+		BookCount: existing.BookCount,
+	}, nil
+}
+
+// DeleteShelves deletes the selected user shelves in one transaction.
+func (m *Manager) DeleteShelves(ids []int64) error {
+	conn, queries, err := m.library.Session()
+	if err != nil {
+		return err
+	}
+
+	unique := make([]int64, 0, len(ids))
+	seen := make(map[int64]struct{}, len(ids))
+	for _, id := range ids {
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		unique = append(unique, id)
+	}
+	if len(unique) == 0 {
+		return nil
+	}
+
+	ctx := context.Background()
+	tx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin shelf transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	txQueries := queries.WithTx(tx)
+
+	for _, id := range unique {
+		row, err := txQueries.GetShelfByID(ctx, id)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrShelfNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("get shelf for delete: %w", err)
+		}
+		if row.BuiltIn != 0 {
+			return ErrShelfBuiltIn
+		}
+		if err := txQueries.DeleteShelf(ctx, id); err != nil {
+			return fmt.Errorf("delete shelf: %w", err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit shelf delete: %w", err)
+	}
+	return nil
+}
+
+func normalizeName(name string) (string, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return "", ErrNameRequired
+	}
+	if utf8.RuneCountInString(name) > maxShelfNameLength {
+		return "", ErrNameTooLong
+	}
+	return name, nil
+}
+
+func normalizeRules(kind string, rules []ShelfRule) ([]ShelfRule, error) {
+	switch kind {
 	case KindManual:
-		input.Rules = nil
-		return input, nil
+		return nil, nil
 	case KindSmart:
-		if len(input.Rules) == 0 {
-			return CreateShelfInput{}, ErrRulesRequired
+		if len(rules) == 0 {
+			return nil, ErrRulesRequired
 		}
-		rules := make([]ShelfRule, len(input.Rules))
-		for i, rule := range input.Rules {
-			normalized, ok := normalizeRule(rule)
+		normalized := make([]ShelfRule, len(rules))
+		for i, rule := range rules {
+			next, ok := normalizeRule(rule)
 			if !ok {
-				return CreateShelfInput{}, ErrRuleInvalid
+				return nil, ErrRuleInvalid
 			}
-			rules[i] = normalized
+			normalized[i] = next
 		}
-		input.Rules = rules
-		return input, nil
+		return normalized, nil
 	default:
+		return nil, ErrKindInvalid
+	}
+}
+
+func normalizeCreateInput(input CreateShelfInput) (CreateShelfInput, error) {
+	name, err := normalizeName(input.Name)
+	if err != nil {
+		return CreateShelfInput{}, err
+	}
+	if input.Kind != KindManual && input.Kind != KindSmart {
 		return CreateShelfInput{}, ErrKindInvalid
 	}
+	rules, err := normalizeRules(input.Kind, input.Rules)
+	if err != nil {
+		return CreateShelfInput{}, err
+	}
+	input.Name = name
+	input.Rules = rules
+	return input, nil
+}
+
+func ensureUniqueShelfName(ctx context.Context, queries *db.Queries, name string, excludeID int64) error {
+	existing, err := queries.ListShelves(ctx)
+	if err != nil {
+		return fmt.Errorf("check shelf name: %w", err)
+	}
+	for _, existingShelf := range existing {
+		if existingShelf.ID == excludeID {
+			continue
+		}
+		if strings.EqualFold(strings.TrimSpace(existingShelf.Name), name) {
+			return ErrNameDuplicate
+		}
+	}
+	return nil
 }
 
 func normalizeRule(rule ShelfRule) (ShelfRule, bool) {

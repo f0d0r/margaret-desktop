@@ -22,6 +22,13 @@
   min-width: 0;
 }
 
+.sm {
+  --tf-height: 32px;
+  --tf-radius: 8px;
+  --tf-padding-inline: 9px;
+  --tf-font-size: 0.72rem;
+}
+
 .field {
   display: flex;
   align-items: stretch;
