@@ -33,7 +33,7 @@ func (s *LibraryService) PickLibraryFolder() (string, error) {
 }
 
 // ListBooks returns a paginated list of books in the library.
-func (s *LibraryService) ListBooks(params database.PageParams) (database.Page[library.BookListItem], error) {
+func (s *LibraryService) ListBooks(params library.LibraryPageParams) (database.Page[library.BookListItem], error) {
 	return s.manager.ListBooks(params)
 }
 

@@ -4,7 +4,7 @@ import { useLanguage } from "../../i18n/useLanguage";
 import { BookCard } from "../../components/BookCard";
 import { BookListRow } from "../../components/BookListRow";
 import { Button } from "../../components/Button";
-import { LibraryToolbar, type BookSort } from "../../components/LibraryToolbar";
+import { LibraryToolbar } from "../../components/LibraryToolbar";
 import { BookInspector } from "../../components/BookInspector";
 import { NoBookSelected } from "../../components/NoBookSelected";
 import { ScreenLayout } from "../../layouts/ScreenLayout";
@@ -15,10 +15,20 @@ import styles from "./LibraryScreen.module.css";
 
 export default function LibraryScreen() {
   useLanguage();
-  const { viewMode, setViewMode, query, setQuery, detailsOpen, setDetailsOpen } = useShell();
-  const [sort, setSort] = useState<BookSort>("recent");
+  const {
+    viewMode,
+    setViewMode,
+    query,
+    setQuery,
+    detailsOpen,
+    setDetailsOpen,
+    shelfId,
+    setShelfId,
+    sort,
+    setSort,
+  } = useShell();
   const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
-  const { books, hasMore, isLoading, isLoadingMore, error, loadMore, reload } = useBooks(query, sort);
+  const { books, hasMore, isLoading, isLoadingMore, error, loadMore, reload } = useBooks(query, sort, shelfId);
   const { details, isLoading: detailsLoading, error: detailsError, reload: reloadDetails } =
     useBookDetails(selectedBookId);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -42,7 +52,14 @@ export default function LibraryScreen() {
     <ScreenLayout
       main={
         <div className={styles.layout}>
-          <LibraryToolbar viewMode={viewMode} onViewModeChange={setViewMode} sort={sort} onSortChange={setSort} />
+          <LibraryToolbar
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            sort={sort}
+            onSortChange={setSort}
+            selectedShelfId={shelfId}
+            onShelfChange={setShelfId}
+          />
 
       {isLoading && books.length === 0 ? (
         <p className={styles.status} role="status">

@@ -18,13 +18,109 @@ SELECT
 FROM books b
 JOIN authors fa ON fa.id = b.folder_author_id
 CROSS JOIN params
-WHERE sqlc.arg(term) = ''
+WHERE (sqlc.arg(term) = ''
    OR instr(lower(b.title), lower(sqlc.arg(term))) > 0
    OR EXISTS (SELECT 1
               FROM book_authors ba
               JOIN authors a ON a.id = ba.author_id
               WHERE ba.book_id = b.id
-                AND instr(lower(a.name), lower(sqlc.arg(term))) > 0)
+                AND instr(lower(a.name), lower(sqlc.arg(term))) > 0))
+  AND (
+    sqlc.arg(shelf_id) = 0
+    OR EXISTS (
+      SELECT 1
+      FROM shelves sh
+      WHERE sh.id = sqlc.arg(shelf_id)
+        AND (
+          (sh.kind = 'manual' AND EXISTS (
+            SELECT 1 FROM shelf_books sb
+            WHERE sb.shelf_id = sh.id AND sb.book_id = b.id
+          ))
+          OR (
+            sh.kind = 'smart'
+            AND EXISTS (
+              SELECT 1 FROM shelf_rules r WHERE r.shelf_id = sh.id
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM shelf_rules r
+              WHERE r.shelf_id = sh.id
+                AND NOT (
+                  CASE r.field
+                    WHEN 'bookmarked' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN b.bookmarked = CASE WHEN lower(r.value) = 'true' THEN 1 ELSE 0 END
+                        WHEN 'is-not' THEN b.bookmarked <> CASE WHEN lower(r.value) = 'true' THEN 1 ELSE 0 END
+                        ELSE 0
+                      END
+                    WHEN 'title' THEN
+                      CASE WHEN r.operator = 'contains'
+                           THEN instr(lower(b.title), lower(r.value)) > 0
+                           ELSE 0 END
+                    WHEN 'series' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN lower(COALESCE((SELECT s.name FROM series s WHERE s.id = b.series_id), '')) = lower(r.value)
+                        WHEN 'is-not' THEN lower(COALESCE((SELECT s.name FROM series s WHERE s.id = b.series_id), '')) <> lower(r.value)
+                        WHEN 'contains' THEN instr(lower(COALESCE((SELECT s.name FROM series s WHERE s.id = b.series_id), '')), lower(r.value)) > 0
+                        ELSE 0
+                      END
+                    WHEN 'author' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN EXISTS (
+                          SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id
+                          WHERE ba.book_id = b.id AND lower(a.name) = lower(r.value)
+                        )
+                        WHEN 'is-not' THEN NOT EXISTS (
+                          SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id
+                          WHERE ba.book_id = b.id AND lower(a.name) = lower(r.value)
+                        )
+                        WHEN 'contains' THEN EXISTS (
+                          SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id
+                          WHERE ba.book_id = b.id AND instr(lower(a.name), lower(r.value)) > 0
+                        )
+                        ELSE 0
+                      END
+                    WHEN 'format' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN EXISTS (
+                          SELECT 1 FROM book_files bf
+                          WHERE bf.book_id = b.id AND lower(bf.format) = lower(r.value)
+                        )
+                        WHEN 'is-not' THEN NOT EXISTS (
+                          SELECT 1 FROM book_files bf
+                          WHERE bf.book_id = b.id AND lower(bf.format) = lower(r.value)
+                        )
+                        ELSE 0
+                      END
+                    WHEN 'language' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN EXISTS (
+                          SELECT 1 FROM book_languages bl
+                          WHERE bl.book_id = b.id AND lower(bl.language_code) = lower(r.value)
+                        )
+                        WHEN 'is-not' THEN NOT EXISTS (
+                          SELECT 1 FROM book_languages bl
+                          WHERE bl.book_id = b.id AND lower(bl.language_code) = lower(r.value)
+                        )
+                        ELSE 0
+                      END
+                    WHEN 'rating' THEN
+                      CASE WHEN r.operator = 'at-least' AND b.rating IS NOT NULL
+                           THEN b.rating >= CAST(r.value AS REAL)
+                           ELSE 0 END
+                    WHEN 'added' THEN
+                      CASE r.operator
+                        WHEN 'within' THEN COALESCE(julianday('now') - julianday(b.created_at), 0) <= CAST(r.value AS REAL)
+                        WHEN 'over' THEN COALESCE(julianday('now') - julianday(b.created_at), 0) > CAST(r.value AS REAL)
+                        ELSE 0
+                      END
+                    ELSE 0
+                  END
+                )
+            )
+          )
+        )
+    )
+  )
 ORDER BY
     CASE WHEN params.sort_key = 'rating' THEN (b.rating IS NULL) END ASC,
     CASE WHEN params.sort_key = 'recent' THEN b.created_at END DESC,
@@ -36,13 +132,109 @@ LIMIT sqlc.arg(limit) OFFSET sqlc.arg(offset);
 
 -- name: CountBooks :one
 SELECT COUNT(*) FROM books b
-WHERE sqlc.arg(term) = ''
+WHERE (sqlc.arg(term) = ''
    OR instr(lower(b.title), lower(sqlc.arg(term))) > 0
    OR EXISTS (SELECT 1
               FROM book_authors ba
               JOIN authors a ON a.id = ba.author_id
               WHERE ba.book_id = b.id
-                AND instr(lower(a.name), lower(sqlc.arg(term))) > 0);
+                AND instr(lower(a.name), lower(sqlc.arg(term))) > 0))
+  AND (
+    sqlc.arg(shelf_id) = 0
+    OR EXISTS (
+      SELECT 1
+      FROM shelves sh
+      WHERE sh.id = sqlc.arg(shelf_id)
+        AND (
+          (sh.kind = 'manual' AND EXISTS (
+            SELECT 1 FROM shelf_books sb
+            WHERE sb.shelf_id = sh.id AND sb.book_id = b.id
+          ))
+          OR (
+            sh.kind = 'smart'
+            AND EXISTS (
+              SELECT 1 FROM shelf_rules r WHERE r.shelf_id = sh.id
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM shelf_rules r
+              WHERE r.shelf_id = sh.id
+                AND NOT (
+                  CASE r.field
+                    WHEN 'bookmarked' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN b.bookmarked = CASE WHEN lower(r.value) = 'true' THEN 1 ELSE 0 END
+                        WHEN 'is-not' THEN b.bookmarked <> CASE WHEN lower(r.value) = 'true' THEN 1 ELSE 0 END
+                        ELSE 0
+                      END
+                    WHEN 'title' THEN
+                      CASE WHEN r.operator = 'contains'
+                           THEN instr(lower(b.title), lower(r.value)) > 0
+                           ELSE 0 END
+                    WHEN 'series' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN lower(COALESCE((SELECT s.name FROM series s WHERE s.id = b.series_id), '')) = lower(r.value)
+                        WHEN 'is-not' THEN lower(COALESCE((SELECT s.name FROM series s WHERE s.id = b.series_id), '')) <> lower(r.value)
+                        WHEN 'contains' THEN instr(lower(COALESCE((SELECT s.name FROM series s WHERE s.id = b.series_id), '')), lower(r.value)) > 0
+                        ELSE 0
+                      END
+                    WHEN 'author' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN EXISTS (
+                          SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id
+                          WHERE ba.book_id = b.id AND lower(a.name) = lower(r.value)
+                        )
+                        WHEN 'is-not' THEN NOT EXISTS (
+                          SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id
+                          WHERE ba.book_id = b.id AND lower(a.name) = lower(r.value)
+                        )
+                        WHEN 'contains' THEN EXISTS (
+                          SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id
+                          WHERE ba.book_id = b.id AND instr(lower(a.name), lower(r.value)) > 0
+                        )
+                        ELSE 0
+                      END
+                    WHEN 'format' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN EXISTS (
+                          SELECT 1 FROM book_files bf
+                          WHERE bf.book_id = b.id AND lower(bf.format) = lower(r.value)
+                        )
+                        WHEN 'is-not' THEN NOT EXISTS (
+                          SELECT 1 FROM book_files bf
+                          WHERE bf.book_id = b.id AND lower(bf.format) = lower(r.value)
+                        )
+                        ELSE 0
+                      END
+                    WHEN 'language' THEN
+                      CASE r.operator
+                        WHEN 'is' THEN EXISTS (
+                          SELECT 1 FROM book_languages bl
+                          WHERE bl.book_id = b.id AND lower(bl.language_code) = lower(r.value)
+                        )
+                        WHEN 'is-not' THEN NOT EXISTS (
+                          SELECT 1 FROM book_languages bl
+                          WHERE bl.book_id = b.id AND lower(bl.language_code) = lower(r.value)
+                        )
+                        ELSE 0
+                      END
+                    WHEN 'rating' THEN
+                      CASE WHEN r.operator = 'at-least' AND b.rating IS NOT NULL
+                           THEN b.rating >= CAST(r.value AS REAL)
+                           ELSE 0 END
+                    WHEN 'added' THEN
+                      CASE r.operator
+                        WHEN 'within' THEN COALESCE(julianday('now') - julianday(b.created_at), 0) <= CAST(r.value AS REAL)
+                        WHEN 'over' THEN COALESCE(julianday('now') - julianday(b.created_at), 0) > CAST(r.value AS REAL)
+                        ELSE 0
+                      END
+                    ELSE 0
+                  END
+                )
+            )
+          )
+        )
+    )
+  );
 
 -- name: GetBookCoverPath :one
 SELECT fa.dir_name AS author_dir, b.dir_name AS book_dir

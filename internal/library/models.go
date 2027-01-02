@@ -1,5 +1,7 @@
 package library
 
+import "github.com/f0d0r/margaret-desktop/internal/database"
+
 type BookListItem struct {
 	ID         int64    `json:"id"`
 	Title      string   `json:"title"`
@@ -70,4 +72,9 @@ type BookDetails struct {
 	CoverURL       *string             `json:"coverUrl"`
 	Files          []BookFileRef       `json:"files"`
 	CreatedAt      string              `json:"createdAt"`
+}
+
+type LibraryPageParams struct {
+	database.PageParams
+	ShelfID int64 `json:"shelfId"`
 }

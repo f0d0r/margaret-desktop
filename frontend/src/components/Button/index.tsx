@@ -4,7 +4,7 @@ import type { IconName } from "../Icon";
 import styles from "./Button.module.css";
 
 type ButtonVariant = "default" | "nav" | "circle";
-type ButtonTone = "default" | "danger";
+type ButtonTone = "default" | "primary" | "danger";
 type ButtonSize = "sm" | "md";
 
 type ButtonCommonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> & {
@@ -50,6 +50,7 @@ export function Button({
     styles[size],
     !hasLabel && variant !== "circle" && styles.iconOnly,
     pressed && styles.pressed,
+    tone === "primary" && styles.primary,
     tone === "danger" && styles.danger,
     className,
   ]

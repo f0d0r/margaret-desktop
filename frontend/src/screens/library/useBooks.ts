@@ -17,7 +17,7 @@ export interface UseBooksResult {
   reload: () => void;
 }
 
-export function useBooks(query: string, sort: BookSort): UseBooksResult {
+export function useBooks(query: string, sort: BookSort, shelfId: number): UseBooksResult {
   const [books, setBooks] = useState<BookListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,7 +33,7 @@ export function useBooks(query: string, sort: BookSort): UseBooksResult {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const loadPage = useCallback(async (offset: number, q: string, s: BookSort) => {
+  const loadPage = useCallback(async (offset: number, q: string, s: BookSort, id: number) => {
     const request = ++requestRef.current;
     loadingRef.current = true;
     if (offset === 0) {
@@ -44,7 +44,7 @@ export function useBooks(query: string, sort: BookSort): UseBooksResult {
     }
     setError(null);
     try {
-      const page = await LibraryService.ListBooks({ query: q, sort: s, limit: PAGE_SIZE, offset });
+      const page = await LibraryService.ListBooks({ query: q, sort: s, limit: PAGE_SIZE, offset, shelfId: id });
       if (request !== requestRef.current) return;
       const items = page.items ?? [];
       if (items.length === 0) {
@@ -69,19 +69,19 @@ export function useBooks(query: string, sort: BookSort): UseBooksResult {
   }, []);
 
   useEffect(() => {
-    void loadPage(0, debouncedQuery, sort);
-  }, [debouncedQuery, sort, loadPage]);
+    void loadPage(0, debouncedQuery, sort, shelfId);
+  }, [debouncedQuery, sort, shelfId, loadPage]);
 
   const hasMore = !exhausted && books.length < total;
 
   const loadMore = useCallback(() => {
     if (loadingRef.current || exhausted || books.length >= total) return;
-    void loadPage(books.length, debouncedQuery, sort);
-  }, [books.length, total, exhausted, debouncedQuery, sort, loadPage]);
+    void loadPage(books.length, debouncedQuery, sort, shelfId);
+  }, [books.length, total, exhausted, debouncedQuery, sort, shelfId, loadPage]);
 
   const reload = useCallback(() => {
-    void loadPage(0, debouncedQuery, sort);
-  }, [debouncedQuery, sort, loadPage]);
+    void loadPage(0, debouncedQuery, sort, shelfId);
+  }, [debouncedQuery, sort, shelfId, loadPage]);
 
   return { books, total, hasMore, isLoading, isLoadingMore, error, loadMore, reload };
 }
